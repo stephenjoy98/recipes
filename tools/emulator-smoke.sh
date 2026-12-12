@@ -160,6 +160,7 @@ shot 01-library-empty 4
 
 # Share a recipe as text, the way another app would.
 RECIPE="Lemon garlic pasta
+Serves 2
 
 Ingredients
 200 g spaghetti
@@ -187,9 +188,7 @@ tap text "200 g spaghetti"
 shot 06-ingredient-ticked 1
 tap text "Steps · 3"
 shot 07-steps 2
-tap_scrolling text "Original"
-shot 08-original 3
-back
+# Shared text keeps no original, so there is no Original card to open here.
 tap desc "More"
 shot 09-recipe-menu 2
 back 1
