@@ -22,7 +22,7 @@ object RecipeText {
         """^(?:nutrition(?:al)?(?: info(?:rmation)?| facts)?|comments?|reviews?|related recipes|you may also like|share this|equipment)\b.{0,30}$""",
         RegexOption.IGNORE_CASE,
     )
-    private val SERVINGS = Regex("""\b(?:serves|servings?|yield|yields|makes|portions?)\s*[:\-]?\s*(\d[^\n.;|]{0,24})""", RegexOption.IGNORE_CASE)
+    private val SERVINGS = Regex("""\b(?:serves|servings?|yield|yields|makes|portions?)\s*[:\-]?\s*(\d[^\n.;|·•,(]{0,24})""", RegexOption.IGNORE_CASE)
     private val TOTAL_TIME = Regex("""\b(?:total(?: time)?|ready in)\s*[:\-]?\s*(\d[^\n;|]{0,20}?(?:min(?:ute)?s?|hours?|hrs?|h)\b)""", RegexOption.IGNORE_CASE)
     private val PREP = Regex("""\bprep(?:aration)?(?: time)?\s*[:\-]?\s*(\d[^\n;|]{0,20}?(?:min(?:ute)?s?|hours?|hrs?|h)\b)""", RegexOption.IGNORE_CASE)
     private val COOK = Regex("""\bcook(?:ing)?(?: time)?\s*[:\-]?\s*(\d[^\n;|]{0,20}?(?:min(?:ute)?s?|hours?|hrs?|h)\b)""", RegexOption.IGNORE_CASE)
