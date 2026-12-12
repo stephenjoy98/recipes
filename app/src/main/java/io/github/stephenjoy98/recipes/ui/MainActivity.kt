@@ -343,14 +343,16 @@ private fun App(requested: String?, shared: ImportRequest?, onHandled: () -> Uni
                 saved.SaveableStateProvider(page?.key() ?: "library") {
                     when (page) {
                         null -> LibraryScreen(::open, ::import, onNew = { Drafts.current.value = Importer.blank(); open(Page.Edit) })
-                        is Page.Recipe -> RecipeScreen(page.id, ::pop, ::open)
-                        Page.Edit -> EditScreen(onClose = ::pop, onSaved = { id ->
+                        // A page that's animating out may still call back (its recipe or draft just went away):
+                        // it only closes itself while it's still on top.
+                        is Page.Recipe -> RecipeScreen(page.id, { if (stack.lastOrNull() == page) pop() }, ::open)
+                        Page.Edit -> EditScreen(onClose = { if (stack.lastOrNull() == Page.Edit) pop() }, onSaved = { id ->
                             SyncWorker.runNow(context, changed = true)
                             // A new recipe opens; an edited one goes back to its page.
                             if (stack.getOrNull(stack.lastIndex - 1) == Page.Recipe(id)) pop() else replace(Page.Recipe(id))
                             Drafts.current.value = null
                         })
-                        is Page.Original -> OriginalScreen(page.id, ::pop)
+                        is Page.Original -> OriginalScreen(page.id, { if (stack.lastOrNull() == page) pop() })
                         Page.Settings -> SettingsScreen(::pop, ::open)
                         Page.Backup -> BackupScreen(::pop)
                         Page.About -> AboutScreen(::pop, ::open)
