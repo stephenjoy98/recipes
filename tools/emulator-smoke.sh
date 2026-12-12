@@ -146,7 +146,7 @@ tap_fab() {
     read -r fx fy <<< "$(centre_of "Add recipe")"
     if [ -z "${fx:-}" ]; then
         read -r sw sh <<< "$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -n1 | tr x ' ')"
-        fx=$((sw - sw / 5)); fy=$((sh - sh / 9))
+        fx=$((sw * 3 / 4)); fy=$((sh * 925 / 1000))
         note "Add recipe button not in the UI tree; tapping its usual place"
     fi
     adb shell input tap "$fx" "$fy"
@@ -196,7 +196,7 @@ printf '%s' "$RECIPE" > "$OUT/.recipe.txt"
 adb push "$OUT/.recipe.txt" /data/local/tmp/recipe.txt > /dev/null
 adb shell "am start -W -a android.intent.action.SEND -t text/plain -n $PKG/.ui.MainActivity --es android.intent.extra.TEXT \"\$(cat /data/local/tmp/recipe.txt)\"" | tee -a "$NOTES"
 shot 02-review-shared-text 5
-tap_scrolling text "Ingredients"
+adb shell input swipe 540 1700 540 700 300
 shot 03-review-lists 2
 tap text "Save"
 shot 04-recipe-page 4
