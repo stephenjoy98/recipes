@@ -33,7 +33,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   tabs, servings stepper, tick-off ingredients, "Original"), Backup page. **Waiting for the user's approval.**
 - Logo: three options in `docs/design/logo-options.png` / `logo-option-{A,B,C}.svg` (`logo.py`), 108 dp adaptive
   canvas, background #1E1F20 like the other apps, content inside the 66 dp safe circle: A open cookbook with steam
-  and ribbon, B red cookbook cover with fork and spoon, C "C" monogram on a tomato. **User to pick one.** Then make
+  and ribbon, B red cookbook cover with fork and spoon, C "C" monogram on a tomato. User preferred B's style (2026-12-12); six B variations in `logo-b-variations.png` (`logo_b.py`, `logo-option-B*.svg`): B original, B2 cream label + page edges, B3 teal + whisk, B4 amber + chef's hat, B5 green + steaming pot, B6 two cookbooks. **User to pick one.** Then make
   `ic_launcher_foreground`/`_monochrome` vectors from the SVG and the 256 px apps.json icon (safe zone crop).
 
 ## Planned architecture (1.0)
