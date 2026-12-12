@@ -45,6 +45,8 @@ android {
         targetSdk = 35
         versionCode = verMajor * 10_000 + verMinor * 100 + verPatch
         versionName = appVersion
+        // ML Kit's OCR library is ~11 MB per ABI; 32-bit x86 is only old emulators.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         // The commit this was built from (set by CI).
         buildConfigField("String", "BUILD_COMMIT", "\"${System.getenv("GITHUB_SHA").orEmpty()}\"")
         // "beta" or "stable" for CI builds (see the workflow), "dev" for builds made anywhere else.
