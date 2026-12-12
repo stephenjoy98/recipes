@@ -140,6 +140,25 @@ tap_scrolling() {
     tap "$mode" "$label"
 }
 
+# The "Add recipe" button sometimes isn't in the UI tree: fall back to its place at the bottom right.
+tap_fab() {
+    local fx fy sw sh
+    read -r fx fy <<< "$(centre_of "Add recipe")"
+    if [ -z "${fx:-}" ]; then
+        read -r sw sh <<< "$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -n1 | tr x ' ')"
+        fx=$((sw - sw / 5)); fy=$((sh - sh / 9))
+        note "Add recipe button not in the UI tree; tapping its usual place"
+    fi
+    adb shell input tap "$fx" "$fy"
+    note "tapped Add recipe at $fx $fy"
+}
+
+# Brings the app back to the front (on the library if it was closed), so one missed tap can't end the run.
+front() {
+    adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+    sleep 2
+}
+
 adb wait-for-device
 note "Cookbook Recipes $VERSION on $(adb shell getprop ro.build.version.release | tr -d '\r') (API $(adb shell getprop ro.build.version.sdk | tr -d '\r'))"
 
@@ -184,7 +203,7 @@ shot 04-recipe-page 4
 tap desc "More servings"
 tap desc "More servings"
 shot 05-recipe-more-servings 2
-tap text "200 g spaghetti"
+tap text "400 g spaghetti"
 shot 06-ingredient-ticked 1
 tap text "Steps · 3"
 shot 07-steps 2
@@ -196,12 +215,14 @@ back
 shot 10-library-one 3
 
 # The Add sheet, then a typed recipe.
-tap text "Add recipe"
+front
+tap_fab
 shot 11-add-sheet 2
 tap text "Paste a link"
 shot 12-paste-link 2
 back
-tap text "Add recipe"
+front
+tap_fab
 tap text "Type it in"
 shot 13-blank-recipe 3
 back
@@ -209,6 +230,7 @@ tap text "Discard"
 shot 14-library-after-discard 2
 
 # Search.
+front
 tap text "Search recipes, ingredients, authors"
 adb shell input text "garlic"
 shot 15-search 2
@@ -216,6 +238,7 @@ back 1
 back 1
 
 # Menu: Settings (light theme), Backup, About.
+front
 tap desc "Menu"
 shot 16-menu 1
 tap text "Settings"
