@@ -15,8 +15,8 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 
 - Owner: **@stephenjoy98** (GitHub), based in Canada. Licence: **GPL-3.0-or-later** (LICENSE + NOTICE with heat-map's
   section 7 exception for linking Google Play services, Firebase, ML Kit and Google Identity).
-- Repo: **`stephenjoy98/recipes`** is the main repo for this app (user, 2026-12-12). `main` is meant to be the default
-  branch. If a session is assigned another work branch, branch from the latest `main` and open a PR into `main`.
+- Repo: **`stephenjoy98/recipes`** is the main repo for this app (user, 2026-12-12). `main` is the default branch
+  (set by the user, 2026-12-12). If a session is assigned another work branch, branch from the latest `main` and open a PR into `main`.
   Commit messages end with the Co-Authored-By / Claude-Session trailers from the session's system reminder. No model
   names in commits or code.
 - App name **Cookbook Recipes** (user, 2026-12-12). Planned package `io.github.stephenjoy98.recipes`, single `app`
@@ -71,7 +71,6 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   enables Authentication → Google and Firestore (paste `firestore.rules`), then saves the downloaded
   google-services.json as the repo secret `GOOGLE_SERVICES_JSON`. Without it the app builds and Backup says it
   isn't set up in this build.
-- Default branch: the user must set `main` as default in GitHub settings (the proxy can't change repo settings).
 
 ## Original plan (1.0)
 
