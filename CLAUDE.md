@@ -31,10 +31,13 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   Add sheet (Paste a link / Photos or screenshots / Take a photo / PDF / Type it in), review screen after an import
   ("New recipe", prefilled, Save), recipe page (hero picture, author · date, source link, chips, Ingredients/Steps
   tabs, servings stepper, tick-off ingredients, "Original"), Backup page. **Waiting for the user's approval.**
-- Logo: three options in `docs/design/logo-options.png` / `logo-option-{A,B,C}.svg` (`logo.py`), 108 dp adaptive
-  canvas, background #1E1F20 like the other apps, content inside the 66 dp safe circle: A open cookbook with steam
-  and ribbon, B red cookbook cover with fork and spoon, C "C" monogram on a tomato. User preferred B's style (2026-12-12); six B variations in `logo-b-variations.png` (`logo_b.py`, `logo-option-B*.svg`): B original, B2 cream label + page edges, B3 teal + whisk, B4 amber + chef's hat, B5 green + steaming pot, B6 two cookbooks, B7 green cover + cream fork and spoon (centred on the cover right of the spine, user 2026-12-12; before/after `logo-b7-centred.png`) + red ribbon (`logo-b7.png`). **B8** (`logo-b8.png`, `logo_b8.py`, `logo-option-B8.svg`): the user's own reference image `logo-reference.jpg` (2026-12-12) redrawn as a vector: green book at an angle, rounded spine, fanned cream pages, cream fork and symmetrical oval spoon, red bookmark; drawn in 1024 units, scaled 0.76 into the safe circle. **Likely the final logo; waiting for the user's yes.** Then make
-  `ic_launcher_foreground`/`_monochrome` vectors from the SVG and the 256 px apps.json icon (safe zone crop).
+- **Logo (final, user 2026-12-12): the user's own image `docs/design/logo-source.jpg`** (a green cookbook at an
+  angle, fanned pages, cream fork and spoon, red bookmark on #1C1C1C; the user generated it themselves). Use the image
+  itself, not a redraw. `tools/make_launcher_icon.py` keys out the background, scales the book by 0.76 into the
+  66 dp safe circle and writes `res/mipmap-*/ic_launcher_foreground.png` + `ic_launcher_monochrome.png` (silhouette
+  with the fork and spoon cut out, for themed icons), `mipmap-anydpi-v26/ic_launcher.xml`, the background colour
+  `#1C1C1C`, `docs/design/icon-256.png` (for stephenjoy98/apps) and `icon-preview.png`. Rerun it if the logo changes.
+  The earlier drawn options (A, B, C, B2–B8: `logo-*.png/svg`, `logo*.py`) are kept in docs/design for reference only.
 
 ## Planned architecture (1.0)
 
