@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// Security rules for Cookbook Recipes. Paste into Firebase console > Firestore Database > Rules,
+// or deploy with: firebase deploy --only firestore:rules
+// Each person's backup (users/{uid}/recipes and users/{uid}/files) can only be read and written by them.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
