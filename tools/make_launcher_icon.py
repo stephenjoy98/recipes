@@ -5,7 +5,7 @@
 The logo is a book on a flat #1C1C1C background. The background is keyed out to transparency, the book is scaled
 into the adaptive icon's 66 dp safe circle (108 dp canvas), and written as:
   res/mipmap-*/ic_launcher_foreground.png   the book in colour
-  res/mipmap-*/ic_launcher_monochrome.png   the book's silhouette with the fork and spoon cut out (themed icons)
+  res/mipmap-*/ic_launcher_monochrome.png   one-colour book for themed icons, parts in different strengths
   res/mipmap-anydpi-v26/ic_launcher.xml, res/values/ic_launcher_background.xml
   <docs>/icon-256.png                       full-bleed safe-zone square for stephenjoy98/apps (apps.json)
   <docs>/icon-preview.png                   how it looks as a launcher icon
@@ -14,7 +14,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 src, res, docs = sys.argv[1], sys.argv[2], sys.argv[3]
 BG = np.array([28, 28, 28], float)  # #1C1C1C, the logo's background
@@ -31,14 +31,26 @@ safe_a = np.maximum(alpha, 1e-3)[..., None]
 rgb = np.clip((img - BG * (1 - alpha[..., None])) / safe_a, 0, 255)
 book = Image.fromarray(np.dstack([rgb, alpha * 255]).astype(np.uint8), "RGBA")
 
-# Monochrome: the silhouette, minus the cream fork and spoon on the cover.
+# Monochrome (themed icons): the launcher tints one colour by alpha, so each part gets its own strength to keep
+# the logo's detail: cover, spine and ribbon solid; the dark green hinge and board edge, the pages and the lines
+# between pages each lighter; the fork and spoon cut out.
+r, g, b = img[..., 0], img[..., 1], img[..., 2]
 lum = img.mean(-1)
 sat = img.max(-1) - img.min(-1)
-cream = (lum > 180) & (sat < 60)
-cut = np.zeros_like(cream)
+green = (g > r + 40) & (g > b + 40)
+dark_green = green & (g < 158)
+cream = (lum > 200) & (sat < 60)
+tan = (r > 170) & (sat >= 45) & (sat < 120) & (b < r - 40) & ~green
 x0, y0, x1, y1 = UTENSILS
-cut[y0:y1, x0:x1] = cream[y0:y1, x0:x1]
-mono_a = alpha * (1 - cut)
+utensil = np.zeros_like(cream)
+utensil[y0:y1, x0:x1] = cream[y0:y1, x0:x1]
+level = np.ones((1024, 1024))
+level[cream] = 0.38          # pages
+level[tan] = 0.72            # lines between pages, page top
+level[dark_green] = 0.42     # hinge line and board edge
+level[utensil] = 0.0         # fork and spoon
+level_img = Image.fromarray((level * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
+mono_a = alpha * np.asarray(level_img).astype(float) / 255
 mono = Image.fromarray(np.dstack([np.full((1024, 1024, 3), 255.0), mono_a * 255]).astype(np.uint8), "RGBA")
 
 def canvas(layer, px):
@@ -94,9 +106,14 @@ tint_rgb = Image.new("RGBA", tint.size, (40, 70, 35, 255))
 tint_rgb.putalpha(tint.getchannel("A"))
 themed.alpha_composite(tint_rgb)
 
-prev = Image.new("RGB", (1100, 330), (245, 246, 248))
+themed_dark = Image.new("RGBA", (1080, 1080), (30, 42, 28, 255))  # themed icons with the dark theme
+tint_light = Image.new("RGBA", tint.size, (200, 225, 190, 255))
+tint_light.putalpha(tint.getchannel("A"))
+themed_dark.alpha_composite(tint_light)
+
+prev = Image.new("RGB", (1370, 330), (245, 246, 248))
 x = 30
-for layer, shape in [(full, "circle"), (full, "square"), (themed, "circle")]:
+for layer, shape in [(full, "circle"), (full, "square"), (themed, "circle"), (themed_dark, "circle")]:
     c, m = masked(layer, 240, shape)
     prev.paste(c, (x, 45), m)
     x += 270

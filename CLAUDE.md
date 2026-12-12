@@ -34,8 +34,10 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 - **Logo (final, user 2026-12-12): the user's own image `docs/design/logo-source.jpg`** (a green cookbook at an
   angle, fanned pages, cream fork and spoon, red bookmark on #1C1C1C; the user generated it themselves). Use the image
   itself, not a redraw. `tools/make_launcher_icon.py` keys out the background, scales the book by 0.76 into the
-  66 dp safe circle and writes `res/mipmap-*/ic_launcher_foreground.png` + `ic_launcher_monochrome.png` (silhouette
-  with the fork and spoon cut out, for themed icons), `mipmap-anydpi-v26/ic_launcher.xml`, the background colour
+  66 dp safe circle and writes `res/mipmap-*/ic_launcher_foreground.png` + `ic_launcher_monochrome.png` (themed icons:
+  one colour, parts at different alpha so the detail stays: cover/spine/ribbon 1.0, page lines 0.72, dark green hinge
+  and board edge 0.42, pages 0.38, fork and spoon cut out; the user asked for the pages and the dark green line,
+  2026-12-12, see `themed-icon-before-after.png`), `mipmap-anydpi-v26/ic_launcher.xml`, the background colour
   `#1C1C1C`, `docs/design/icon-256.png` (for stephenjoy98/apps) and `icon-preview.png`. Rerun it if the logo changes.
   The earlier drawn options (A, B, C, B2–B8: `logo-*.png/svg`, `logo*.py`) are kept in docs/design for reference only.
 
