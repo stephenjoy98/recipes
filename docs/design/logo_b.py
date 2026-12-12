@@ -63,7 +63,7 @@ front = ('<g transform="translate(-6,10) scale(.86) translate(9,6)">' + cover("#
 opts.append(("B6 · Two cookbooks", back + front))
 
 # 7. B5's green cover with B's cream fork and spoon and a red ribbon (user, 2026-12-12).
-opts.append(("B7 · Green, fork & spoon", cover("#43A047", "#2E7D32", ribbon="#E53935") + at(50, 34, FORK) + at(66, 33, SPOON)))
+opts.append(("B7 · Green, fork & spoon", cover("#43A047", "#2E7D32", ribbon="#E53935") + at(46, 34, FORK) + at(62.5, 33, SPOON)))
 
 def fit(body, k):
     return f'<g transform="translate(54,54) scale({k}) translate(-54,-54)">{body}</g>'
@@ -121,3 +121,23 @@ for j, (bg, fg, lab) in enumerate([((40, 42, 44), (230, 230, 230), "Dark home sc
     d.text((x + 210, 380), "Cookbook Recipes", font=ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Regular.otf", 30), fill=fg, anchor="mm")
     d.text((x + 210, 440), lab, font=Fs, fill=(140, 140, 140), anchor="mm")
 one.save("logo-b7.png")
+
+# Before | after for the centring change.
+import cairosvg as _c
+def _load(path, size):
+    return Image.open(io.BytesIO(_c.svg2png(url=path, output_width=size, output_height=size))).convert("RGBA")
+ba = Image.new("RGB", (1000, 560), (245, 246, 248)); d = ImageDraw.Draw(ba)
+for j, (lab, path) in enumerate([("Before", "logo_B7_before.svg"), ("After", "logo_B7.svg")]):
+    x = 40 + j * 480
+    d.text((x, 24), lab, font=F, fill=(30, 30, 30))
+    full = _load(path, 864)
+    safe = full.crop((168, 168, 696, 696)).resize((300, 300), Image.LANCZOS)
+    m = Image.new("L", safe.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, 299, 299], 70, fill=255)
+    ba.paste(safe, (x, 90), m)
+    c = full.crop((144, 144, 720, 720)).resize((120, 120), Image.LANCZOS)
+    mc = Image.new("L", c.size, 0); ImageDraw.Draw(mc).ellipse([0, 0, 119, 119], fill=255)
+    d.rounded_rectangle([x, 410, x + 420, 530], 24, fill=(40, 42, 44))
+    ba.paste(c, (x + 30, 410), mc)
+    ba.paste(c.resize((72, 72), Image.LANCZOS), (x + 190, 434), mc.resize((72, 72), Image.LANCZOS))
+    d.text((x + 280, 470), "home screen", font=Fs, fill=(200, 200, 200), anchor="lm")
+ba.save("logo-b7-centred.png")
