@@ -62,6 +62,9 @@ front = ('<g transform="translate(-6,10) scale(.86) translate(9,6)">' + cover("#
          + at(50, 34, FORK) + at(66, 33, SPOON) + '</g>')
 opts.append(("B6 · Two cookbooks", back + front))
 
+# 7. B5's green cover with B's cream fork and spoon and a red ribbon (user, 2026-12-12).
+opts.append(("B7 · Green, fork & spoon", cover("#43A047", "#2E7D32", ribbon="#E53935") + at(50, 34, FORK) + at(66, 33, SPOON)))
+
 def fit(body, k):
     return f'<g transform="translate(54,54) scale({k}) translate(-54,-54)">{body}</g>'
 
@@ -75,7 +78,7 @@ def png(body, size):
 F = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf", 36)
 Fs = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Regular.otf", 22)
 cw, chh = 560, 470
-sheet = Image.new("RGB", (cw * 3 + 40, chh * 2 + 30), (245, 246, 248))
+sheet = Image.new("RGB", (cw * 3 + 40, chh * 3 + 30), (245, 246, 248))
 d = ImageDraw.Draw(sheet)
 for i, (name, body) in enumerate(opts):
     body = fit(body, .74)
@@ -97,3 +100,24 @@ for i, (name, body) in enumerate(opts):
            fill=(230, 230, 230), anchor="mm")
 sheet.save("logo-b-variations.png")
 print(sheet.size)
+
+# B7 on its own, larger, with the light and dark home screens.
+body = fit(opts[-1][1], .74)
+full = png(body, 864)
+one = Image.new("RGB", (1400, 560), (245, 246, 248)); d = ImageDraw.Draw(one)
+d.text((40, 24), "B7 · Green cookbook, fork & spoon, red ribbon", font=F, fill=(30, 30, 30))
+safe = full.crop((168, 168, 696, 696)).resize((400, 400), Image.LANCZOS)
+m = Image.new("L", safe.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, 399, 399], 92, fill=255)
+one.paste(safe, (40, 100), m)
+circ = full.crop((144, 144, 720, 720))
+for j, (bg, fg, lab) in enumerate([((40, 42, 44), (230, 230, 230), "Dark home screen"), ((232, 234, 237), (40, 40, 40), "Light home screen")]):
+    x = 480 + j * 450
+    d.rounded_rectangle([x, 100, x + 420, 500], 28, fill=bg)
+    for k, size in enumerate([180, 96]):
+        c = circ.resize((size, size), Image.LANCZOS)
+        mc = Image.new("L", c.size, 0); ImageDraw.Draw(mc).ellipse([0, 0, size - 1, size - 1], fill=255)
+        cx = x + (120 if k == 0 else 320)
+        one.paste(c, (cx - size // 2, 230 - size // 2), mc)
+    d.text((x + 210, 380), "Cookbook Recipes", font=ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Regular.otf", 30), fill=fg, anchor="mm")
+    d.text((x + 210, 440), lab, font=Fs, fill=(140, 140, 140), anchor="mm")
+one.save("logo-b7.png")
