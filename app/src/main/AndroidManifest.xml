@@ -11,18 +11,6 @@
     <!-- "Take a photo" uses the camera app, which needs no permission; this only says the app can do without one. -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
-    <queries>
-        <!-- To see which of @stephenjoy98's other apps are installed (About › My apps) and open them. -->
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent>
-        <!-- "Take a photo" opens the camera app. -->
-        <intent>
-            <action android:name="android.media.action.IMAGE_CAPTURE" />
-        </intent>
-    </queries>
-
     <application
         android:name=".RecipesApp"
         android:allowBackup="false"
@@ -75,9 +63,6 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <receiver
-            android:name=".apps.CatalogInstallReceiver"
-            android:exported="false" />
         <receiver
             android:name=".update.InstallReceiver"
             android:exported="false" />

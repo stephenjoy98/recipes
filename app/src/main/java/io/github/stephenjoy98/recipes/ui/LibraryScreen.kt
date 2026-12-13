@@ -241,7 +241,7 @@ private fun RecipeCard(r: Recipe, onClick: () -> Unit) {
                         Modifier.align(Alignment.TopEnd).padding(8.dp).size(28.dp).clip(CircleShape)
                             .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.45f)),
                         contentAlignment = Alignment.Center,
-                    ) { MaterialIcon(R.drawable.ic_favorite_fill, "Favourite", Modifier.size(16.dp), androidx.compose.ui.graphics.Color.White) }
+                    ) { MaterialIcon(R.drawable.ic_favorite, "Favourite", Modifier.size(16.dp), androidx.compose.ui.graphics.Color.White) }
                 }
             }
             Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {

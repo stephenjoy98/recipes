@@ -1,0 +1,70 @@
+# How Cookbook Recipes fits together
+
+A single Android module (`app`), package `io.github.stephenjoy98.recipes`, in Kotlin with Jetpack Compose and
+Material 3. No dependency injection, no navigation library, no database: a small page stack, singletons (`object`s)
+holding state as `StateFlow`s, and one folder of JSON and files per recipe.
+
+```
+app/src/main/java/io/github/stephenjoy98/recipes/
+├── RecipesApp.kt        Application: starts prefs, the store and background jobs
+├── store/               Recipe (data + JSON), RecipeStore (folders on disk), Quantities, Pictures
+├── imports/             Importer (links, pictures, PDFs, text), WebRecipe (JSON-LD), HtmlText, RecipeText
+├── cloud/               Optional Firebase backup: FirebaseGate, Account, Backup, SyncWorker
+├── data/                Prefs (settings) and the changelog parser
+├── update/              Self-update from GitHub releases
+└── ui/                  Screens; Theme.kt feeds the prefs to app-common's AppTheme
+
+app-common/              Git submodule (https://github.com/stephenjoy98/app-common), Gradle module :common:
+                         theme, settings tiles, About parts, apps list, every ic_* icon, shared by all the apps
+```
+
+## Pages
+
+`ui/MainActivity.kt` keeps a stack of `Page` keys (a sealed interface: Recipe, Edit, Original, Settings, Backup,
+About, Changelog, Features, Updates) in `rememberSaveable`. `open(page)` pushes, back pops (predictive back). To add
+a screen: add a `Page`, give it a key in `Page.key()` / `Page.fromKey`, and draw it in the `when` in `MainActivity`.
+
+## Shared code (app-common)
+
+The theme (`AppTheme`, `LocalExpressive`, `spatialSpring`), settings tiles (`SettingsGroup`, `SettingRow`,
+`NewBadge`), About parts (`AboutCard`, `LinkRow`, `FeaturesCard`, `CreditsCard`, `MadeWith`), the apps list and
+`SwipeSnackbarHost` come from app-common, package `io.github.stephenjoy98.common`. Its icons merge into this app's
+`R.drawable` because `android.nonTransitiveRClass=false`. Change them there (see its README), then update the
+submodule here.
+
+## Saving a recipe
+
+1. A share intent (`ACTION_SEND` / `SEND_MULTIPLE`: text, images, PDF) or the Add sheet becomes an `ImportRequest`.
+2. `Importer` turns it into a draft: `fromLink` downloads the page (browser user agent), keeps `page.html` as the
+   original and up to 3 pictures, and reads schema.org `Recipe` JSON-LD (`WebRecipe`) or else the page text
+   (`HtmlText` → `RecipeText`); `fromImages` runs ML Kit text recognition on the phone; `fromPdf` renders up to 12
+   pages with `PdfRenderer` and reads them the same way; `fromText` splits by headings.
+3. The draft (`Drafts`) opens `EditScreen` for review. Nothing is saved until the person taps Save.
+4. `RecipeStore` writes `filesDir/recipes/<id>/recipe.json` (atomically) and its pictures/originals under `files/`;
+   pictures are re-encoded to ≤ 1600 px JPEG with EXIF rotation (`Pictures`).
+
+## Adding a feature
+
+1. Code it (mockup approved first for UI).
+2. Add a line to `FEATURES` in `ui/AboutScreen.kt`, a CHANGELOG entry with a version bump, README.
+3. New settings go in a `SettingsGroup` tile (`tile(highlight = true)` + `SettingRow(new = true)` while it is new).
+4. Add smoke-test taps in `tools/emulator-smoke.sh`.
+
+## Storage
+
+- `filesDir/recipes/<id>/`: `recipe.json` + `files/` (pictures, originals).
+- SharedPreferences `recipes`: theme, wallpaper colours, expressive, backup choices and times, deletions waiting
+  for the backup, update channel.
+- Firestore (only with Backup on): `users/{uid}/recipes/{id}` = `{j: recipe JSON, u: updatedAt}` and
+  `users/{uid}/files/{id}__{name}__{n}` chunks ≤ 900 KB. Rules in `firestore.rules` (owner only).
+
+## Background jobs (WorkManager)
+
+- `backup` (periodic, 6 h to weekly, Wi-Fi only if chosen) and `backup-now` (`cloud/SyncWorker`).
+- `update-check` (every 6 h) and `update-check-now` on app open (`update/UpdateWorker`).
+
+## Tests and checks
+
+- `app/src/test/.../ParsersTest.kt`: JSON-LD, page text, OCR text, quantities, entities.
+- `./gradlew assembleDebug testDebugUnitTest` locally; CI builds debug + release, runs the tests and an emulator
+  smoke test (`tools/emulator-smoke.sh`) whose screenshots go to the `ci-screenshots` branch.
