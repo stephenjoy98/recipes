@@ -20,7 +20,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   Commit messages end with the Co-Authored-By / Claude-Session trailers from the session's system reminder. No model
   names in commits or code.
 - App name **Cookbook Recipes** (user, 2026-12-12). Planned package `io.github.stephenjoy98.recipes`, single `app`
-  module, APK asset `cookbook-recipes-X.Y.Z.apk`. Add it to `stephenjoy98/apps` (`apps.json` + `icons/<id>.png`).
+  module, APK asset `cookbook-recipes-X.Y.Z.apk`. Listed in app-common's apps list (`common/src/main/assets/apps/`).
 - Toolchain (same as heat-map/Mycopi): Kotlin 2.2.21, AGP 8.13.0, Gradle 8.14.3, compileSdk 36, targetSdk 35,
   minSdk 26, Compose BOM 2025.09.01, Material 3, WorkManager 2.10.3.
 
@@ -28,7 +28,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 
 - Every app ships README (features, privacy, install, build), docs/ARCHITECTURE.md, CONTRIBUTING.md, NOTICE,
   THIRD_PARTY_NOTICES.md and KDoc on public code; keep them true with every release (added here in 1.1.0).
-- Version only in `gradle.properties` → `appVersion` (currently **1.1.0**); versionCode = MAJOR*10000 + MINOR*100 +
+- Version only in `gradle.properties` → `appVersion` (currently **1.1.1**); versionCode = MAJOR*10000 + MINOR*100 +
   PATCH; the build fails without a `## [x.y.z]` CHANGELOG entry. Keep README, THIRD_PARTY_NOTICES and About `FEATURES`
   in sync. Before/after pictures of visible changes in `docs/screenshots/<x.y.z>/`.
 
@@ -46,7 +46,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   one colour, parts at different alpha so the detail stays: cover/spine/ribbon 1.0, page lines 0.72, dark green hinge
   and board edge 0.42, pages 0.38, fork and spoon cut out; the user asked for the pages and the dark green line,
   2026-12-12, see `themed-icon-before-after.png`), `mipmap-anydpi-v26/ic_launcher.xml`, the background colour
-  `#1C1C1C`, `docs/design/icon-256.png` (for stephenjoy98/apps) and `icon-preview.png`. Rerun it if the logo changes.
+  `#1C1C1C`, `docs/design/icon-256.png` (for the apps list in app-common) and `icon-preview.png`. Rerun it if the logo changes.
   The earlier drawn options (A, B, C, B2–B8: `logo-*.png/svg`, `logo*.py`) are kept in docs/design for reference only.
 
 ## Architecture as built (1.0.0, app/src/main/java/io/github/stephenjoy98/recipes)
