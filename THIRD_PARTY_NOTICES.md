@@ -4,6 +4,7 @@ Cookbook Recipes is licensed under GPL-3.0-or-later (see LICENSE and NOTICE). It
 
 | Component | Licence | Use |
 | --- | --- | --- |
+| [app-common](https://github.com/stephenjoy98/app-common) (the owner's shared theme, settings tiles, About parts, apps list and icons; a git submodule) | GPL-3.0-or-later | Shared look of every app by @stephenjoy98 |
 | AndroidX: Core, Activity, Lifecycle, WorkManager, ExifInterface, Credential Manager, Compose (UI, Foundation, Material 3) | Apache-2.0 | App framework, interface, sign-in |
 | Kotlin standard library, kotlinx.coroutines | Apache-2.0 | Language runtime |
 | [ML Kit text recognition](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) (bundled Latin model) | [ML Kit Terms of Service](https://developers.google.com/ml-kit/terms) | Reading text in pictures and PDF pages, on the phone |

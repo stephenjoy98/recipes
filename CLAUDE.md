@@ -24,6 +24,14 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 - Toolchain (same as heat-map/Mycopi): Kotlin 2.2.21, AGP 8.13.0, Gradle 8.14.3, compileSdk 36, targetSdk 35,
   minSdk 26, Compose BOM 2025.09.01, Material 3, WorkManager 2.10.3.
 
+## Docs and versions (user's rules, 2026-12-12/13)
+
+- Every app ships README (features, privacy, install, build), docs/ARCHITECTURE.md, CONTRIBUTING.md, NOTICE,
+  THIRD_PARTY_NOTICES.md and KDoc on public code; keep them true with every release (added here in 1.1.0).
+- Version only in `gradle.properties` → `appVersion` (currently **1.1.0**); versionCode = MAJOR*10000 + MINOR*100 +
+  PATCH; the build fails without a `## [x.y.z]` CHANGELOG entry. Keep README, THIRD_PARTY_NOTICES and About `FEATURES`
+  in sync. Before/after pictures of visible changes in `docs/screenshots/<x.y.z>/`.
+
 ## Design status
 
 - `docs/design/cookbook-recipes-1.0-mockup.png` (drawn by `docs/design/mock.py`, Pillow + cairosvg + npm
@@ -93,3 +101,24 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   pictures re-encoded to ≤ 1600 px JPEG before upload. Toggles: back up pictures and originals; only on Wi-Fi.
   Spark plan: 1 GiB Firestore storage. Needs a Firebase project (the user creates it and adds the
   `GOOGLE_SERVICES_JSON` secret to this repo) with Google sign-in enabled and the app's SHA-1 registered.
+
+## Shared code: app-common (user's request, 2026-12-13)
+
+- **https://github.com/stephenjoy98/app-common** (public) holds everything the apps share, so one change reaches every
+  app: `AppTheme` (neutral schemes, Colours from wallpaper, Material expressive, `LocalExpressive`, `spatialSpring`),
+  Gmail-style settings tiles (`SettingsGroup(title) { tile(highlight) { SettingRow(..., new = true) } }`, `TiledCard` +
+  `TileGap()`, `NewBadge`), About parts (`AboutCard`, `LinkRow`, `FeaturesCard`, `FeatureRow`, `CreditsCard`, `MadeWith`,
+  `ClaudeMark`, `GITHUB_USER`), the apps list (`AppsSection`, `AppCatalog`, `CatalogInstallReceiver` + its manifest
+  entries), `SwipeSnackbarHost`, the JoyPixels flag and **every `ic_*` icon** (Material **Round**: filled, rounded
+  corners; new ones with app-common's `tools/make_icons.py`; Compose `Icons.Rounded` / `Icons.AutoMirrored.Rounded`).
+- It is the `app-common/` git submodule, built from source as Gradle module `:common` (settings.gradle.kts), with
+  `android.nonTransitiveRClass=false` so app code keeps writing `R.drawable.ic_*`. CI checks it out with
+  `submodules: recursive`; Dependabot (`gitsubmodule`) opens a PR when it moves. Clone with `--recurse-submodules` or
+  run `git submodule update --init`.
+- Change shared things **in app-common** (never fork a copy into an app): edit, build, push its `main`, then in each
+  app `git submodule update --remote app-common`, build, commit (version + CHANGELOG if people will see it). Keep its
+  API stable (new parameters get defaults). The app keeps only its own bits: a thin `ui/Theme.kt` that feeds its prefs
+  to `AppTheme`, its About text, `FEATURES` and `LIBRARIES`. Rules still apply: settings rows are tiles (outer corners
+  24 dp expressive / 16 dp, inner 4 dp, 2 dp gaps), a new feature's tile is highlighted with a NEW badge until people
+  have tried it, theme buttons Light · Dark · System.
+

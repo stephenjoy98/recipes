@@ -4,6 +4,17 @@ Everything that changes in Cookbook Recipes, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-13
+
+### Changed
+
+- **Settings look like Gmail's**: every setting is its own rounded tile, grouped under small headings, the same in
+  all my apps.
+- **Filled icons** with rounded corners everywhere, instead of outlines, the same in all my apps. The favourite
+  button shows an outlined heart until you tap it.
+- Under the hood: the look all my apps share (theme, settings tiles, About page, icons) now comes from one shared
+  library, app-common, so they stay alike.
+
 ## [1.0.0] - 2026-12-12
 
 ### Added

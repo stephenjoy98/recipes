@@ -227,7 +227,7 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
             Overlay { TipIconButton(R.drawable.ic_arrow_back, "Back", onBack) }
             Spacer(Modifier.weight(1f))
             Overlay {
-                TipIconButton(if (recipe.favourite) R.drawable.ic_favorite_fill else R.drawable.ic_favorite,
+                TipIconButton(if (recipe.favourite) R.drawable.ic_favorite else R.drawable.ic_favorite_border,
                     if (recipe.favourite) "Remove from favourites" else "Add to favourites",
                     { scope.launch { RecipeStore.setFavourite(recipe.id, !recipe.favourite) } })
             }
