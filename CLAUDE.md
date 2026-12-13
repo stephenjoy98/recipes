@@ -15,8 +15,8 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 
 - Owner: **@stephenjoy98** (GitHub), based in Canada. Licence: **GPL-3.0-or-later** (LICENSE + NOTICE with heat-map's
   section 7 exception for linking Google Play services, Firebase, ML Kit and Google Identity).
-- Repo: **`stephenjoy98/recipes`** is the main repo for this app (user, 2026-12-12). `main` is meant to be the default
-  branch. If a session is assigned another work branch, branch from the latest `main` and open a PR into `main`.
+- Repo: **`stephenjoy98/recipes`** is the main repo for this app (user, 2026-12-12). `main` is the default branch
+  (set by the user, 2026-12-12). If a session is assigned another work branch, branch from the latest `main` and open a PR into `main`.
   Commit messages end with the Co-Authored-By / Claude-Session trailers from the session's system reminder. No model
   names in commits or code.
 - App name **Cookbook Recipes** (user, 2026-12-12). Planned package `io.github.stephenjoy98.recipes`, single `app`
@@ -30,7 +30,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   `@material-design-icons/svg`): Recipes library (search, chips, 2-column cards, profile button, "Add recipe" FAB),
   Add sheet (Paste a link / Photos or screenshots / Take a photo / PDF / Type it in), review screen after an import
   ("New recipe", prefilled, Save), recipe page (hero picture, author · date, source link, chips, Ingredients/Steps
-  tabs, servings stepper, tick-off ingredients, "Original"), Backup page. **Waiting for the user's approval.**
+  tabs, servings stepper, tick-off ingredients, "Original"), Backup page. **Approved by the user (2026-12-12).**
 - **Logo (final, user 2026-12-12): the user's own image `docs/design/logo-source.jpg`** (a green cookbook at an
   angle, fanned pages, cream fork and spoon, red bookmark on #1C1C1C; the user generated it themselves). Use the image
   itself, not a redraw. `tools/make_launcher_icon.py` keys out the background, scales the book by 0.76 into the
@@ -41,7 +41,38 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   `#1C1C1C`, `docs/design/icon-256.png` (for stephenjoy98/apps) and `icon-preview.png`. Rerun it if the logo changes.
   The earlier drawn options (A, B, C, B2–B8: `logo-*.png/svg`, `logo*.py`) are kept in docs/design for reference only.
 
-## Planned architecture (1.0)
+## Architecture as built (1.0.0, app/src/main/java/io/github/stephenjoy98/recipes)
+
+- `store/`: `Recipe` (data class, JSON via org.json), `RecipeStore` (one folder per recipe:
+  `filesDir/recipes/<id>/recipe.json` + `files/`; StateFlow list; atomic writes; deletions noted in Prefs for the
+  backup), `Quantities` (parse/format/scale amounts, ranges, fractions), `Pictures` (re-encode to ≤ 1600 px JPEG with
+  EXIF rotation; LruCache loader). No Room: a few hundred JSON files are plenty and back up simply.
+- `imports/`: `Importer` (`fromLink` downloads the page with a browser UA, keeps page.html as the original and up to
+  3 pictures; `fromImages` ML Kit OCR; `fromPdf` text via PdfRenderer pages → OCR, max 12 pages; `fromText`),
+  `WebRecipe` (schema.org Recipe JSON-LD), `HtmlText`, `RecipeText` (heading-based text → fields). Every import opens
+  `EditScreen` as a review before saving. Gemini Nano not used (yet).
+- `cloud/`: `FirebaseGate`, `Account` (Credential Manager + googleid), `Backup` (Firestore
+  `users/{uid}/recipes/{id}` {j: json, u: updatedAt} and `users/{uid}/files/{id}__{name}__{n}` chunk docs ≤ 900 KB
+  {r, f, n, of, d: Blob}), `SyncWorker`. Rules in `firestore.rules` (owner only).
+- `ui/`: `MainActivity` (stack navigation with `Page`, share-intent parsing → `ImportRequest`, `Drafts`),
+  `LibraryScreen`, `EditScreen`, `RecipeScreen`, `OriginalScreen` (WebView with JS off / PDF pages / pictures),
+  `BackupScreen`, `SettingsScreen`, plus the shared `AboutScreen`, `UpdatesScreen`, `Theme`, `Common` from Mycopi.
+- `apps/`, `update/`, `data/Changelog.kt`: copied from Mycopi (apps list, self-updater, bundled CHANGELOG.md).
+- Tests: `app/src/test/.../ParsersTest.kt` (JSON-LD, page text, OCR text, quantities, entities).
+- CI: `.github/workflows/android.yml` (Mycopi's, plus "Add Firebase config"); `tools/emulator-smoke.sh` shares a
+  text recipe, saves it and taps through every page.
+
+## Firebase (new project for this app, user 2026-12-12)
+
+- Signing: `app/signing/dev.keystore` (pkcs12, alias `dev`, password `recipesdev`), used for debug and release so
+  updates install over each other. SHA-1 `B2:EB:82:B6:E7:ED:61:7A:15:0C:26:B7:98:8E:5C:6C:99:CE:AA:E0`, SHA-256
+  `B7:DD:37:70:DE:09:6F:75:EC:47:1C:9C:05:42:82:7E:6F:42:90:52:5B:04:4C:38:97:E6:81:5C:AF:B3:05:0E`.
+- The user creates the project (Spark plan), adds an Android app `io.github.stephenjoy98.recipes` with the SHA-1,
+  enables Authentication → Google and Firestore (paste `firestore.rules`), then saves the downloaded
+  google-services.json as the repo secret `GOOGLE_SERVICES_JSON`. Without it the app builds and Backup says it
+  isn't set up in this build.
+
+## Original plan (1.0)
 
 - Recipe: title, pictures (several, one cover), author, published date + date saved, source URL, servings, times,
   tags, ingredients, steps, notes, favourite, and the **original** (shared PDF, screenshots/photos, or the web page's

@@ -1,0 +1,293 @@
+#!/usr/bin/env bash
+# Emulator smoke test, run by CI on a booted emulator: installs the debug APK, shares a recipe to it as text,
+# saves it from the review screen, opens it (Ingredients, servings, Steps, Original), types one in, then taps
+# through the Add sheet, Settings (light theme), Backup, Updates, About and Changelog, and saves a screenshot of
+# each, a screen recording, the UI tree where a tap missed, and the logs. Exits non-zero only if the app crashed.
+#
+#   tools/emulator-smoke.sh <debug.apk> <version> [output dir]
+set -uo pipefail
+
+APK=$1
+VERSION=$2
+OUT=${3:-emulator-output}
+PKG=io.github.stephenjoy98.recipes
+mkdir -p "$OUT"
+NOTES="$OUT/steps.txt"
+: > "$NOTES"
+
+note() { echo "$*" | tee -a "$NOTES"; }
+
+shot() {
+    sleep "${2:-3}"
+    adb exec-out screencap -p > "$OUT/$1.png" && note "screenshot $1"
+}
+
+# The emulator itself sometimes shows "… isn't responding" (often the launcher); tap Wait so it doesn't block.
+dismiss_system_dialogs() {
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    if adb shell cat /sdcard/ui.xml | grep -q "isn't responding\|keeps stopping"; then
+        local xy
+        xy=$(adb shell cat /sdcard/ui.xml | python3 -I -c "
+import re, sys
+for m in re.finditer(r'text=\"(Wait|Close app|OK)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]', sys.stdin.read()):
+    x1, y1, x2, y2 = map(int, m.groups()[1:])
+    print((x1 + x2) // 2, (y1 + y2) // 2)
+    break
+")
+        if [ -n "$xy" ]; then
+            # shellcheck disable=SC2086
+            adb shell input tap $xy
+            note "dismissed a system 'not responding' dialog"
+            sleep 2
+        fi
+    fi
+}
+
+# Taps the centre of the first on-screen element whose text (mode text) or content description (mode desc)
+# is exactly $2. Saves the UI tree and notes it if there's no such element.
+# A slow emulator can still be drawing (or showing the launcher) at the first look, so it looks again for ~15 s.
+tap() {
+    local mode=$1 label=$2 xy="" try
+    for try in 1 2 3 4 5 6; do
+    dismiss_system_dialogs
+    # A failed dump would leave the previous tree behind; start from none.
+    adb shell rm -f /sdcard/ui.xml
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    xy=$(python3 -I - "$OUT/.ui.xml" "$mode" "$label" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+path, mode, label = sys.argv[1:4]
+attr = "text" if mode == "text" else "content-desc"
+try:
+    root = ET.parse(path).getroot()
+except Exception:
+    sys.exit(0)
+for node in root.iter("node"):
+    if node.get(attr) == label:
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+PY
+)
+    [ -n "$xy" ] && break
+    sleep 2
+    done
+    if [ -n "$xy" ]; then
+        # shellcheck disable=SC2086
+        adb shell input tap $xy
+        note "tapped $mode \"$label\" at $xy"
+    else
+        local name
+        name="missing-$(echo "$label" | tr -c 'A-Za-z0-9' '-')"
+        cp "$OUT/.ui.xml" "$OUT/$name.xml" 2>/dev/null
+        note "MISSING $mode \"$label\" (UI tree saved as $name.xml)"
+    fi
+}
+
+back() { adb shell input keyevent KEYCODE_BACK; sleep "${1:-2}"; }
+
+# Prints "x y" for the centre of the first element whose text is exactly $1 (nothing if there's none).
+centre_of() {
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    python3 -I - "$OUT/.ui.xml" "$1" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(0)
+for node in root.iter("node"):
+    if node.get("text") == sys.argv[2]:
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+PY
+}
+
+# Centre of the first element whose text starts with $1 (mode "prefix") or whose content-desc is $1 (mode "desc").
+centre_match() {
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    python3 -I - "$OUT/.ui.xml" "$1" "$2" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(0)
+mode, want = sys.argv[2], sys.argv[3]
+for node in root.iter("node"):
+    ok = (node.get("text") or "").startswith(want) if mode == "prefix" else node.get("content-desc") == want
+    if ok:
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+PY
+}
+
+# Like tap, but scrolls down (up to 5 times) until the element is on screen.
+tap_scrolling() {
+    local mode=$1 label=$2 attr
+    [ "$mode" = text ] && attr=text || attr=content-desc
+    for _ in 1 2 3 4 5; do
+        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+        if adb shell cat /sdcard/ui.xml | grep -q "$attr=\"$label\""; then
+            tap "$mode" "$label"
+            return
+        fi
+        adb shell input swipe 540 1700 540 700 300
+        sleep 1
+    done
+    tap "$mode" "$label"
+}
+
+# The "Add recipe" button sometimes isn't in the UI tree: fall back to its place at the bottom right.
+tap_fab() {
+    local fx fy sw sh
+    read -r fx fy <<< "$(centre_of "Add recipe")"
+    if [ -z "${fx:-}" ]; then
+        read -r sw sh <<< "$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -n1 | tr x ' ')"
+        fx=$((sw * 3 / 4)); fy=$((sh * 925 / 1000))
+        note "Add recipe button not in the UI tree; tapping its usual place"
+    fi
+    adb shell input tap "$fx" "$fy"
+    note "tapped Add recipe at $fx $fy"
+}
+
+# Brings the app back to the front (on the library if it was closed), so one missed tap can't end the run.
+front() {
+    adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+    sleep 2
+}
+
+adb wait-for-device
+note "Cookbook Recipes $VERSION on $(adb shell getprop ro.build.version.release | tr -d '\r') (API $(adb shell getprop ro.build.version.sdk | tr -d '\r'))"
+
+# -g grants the runtime permissions it asks for (notifications).
+adb install -r -g "$APK" | tee -a "$NOTES"
+
+adb logcat -c
+adb shell screenrecord --time-limit 170 --bit-rate 3000000 /sdcard/run.mp4 &
+REC=$!
+
+adb shell am start -W -n "$PKG/.ui.MainActivity" | tee -a "$NOTES"
+for _ in $(seq 1 20); do
+    dismiss_system_dialogs
+    adb shell cat /sdcard/ui.xml | grep -q 'text="Recipes"' && break
+    sleep 3
+done
+shot 01-library-empty 4
+
+# Share a recipe as text, the way another app would.
+RECIPE="Lemon garlic pasta
+Serves 2
+
+Ingredients
+200 g spaghetti
+2 cloves garlic, sliced
+3 tbsp olive oil
+1 lemon, zest and juice
+1/2 cup grated parmesan
+
+Method
+1. Cook the spaghetti in salted water until al dente.
+2. Warm the oil and garlic gently until fragrant.
+3. Toss the pasta with the garlic oil, lemon and parmesan. Serve."
+printf '%s' "$RECIPE" > "$OUT/.recipe.txt"
+adb push "$OUT/.recipe.txt" /data/local/tmp/recipe.txt > /dev/null
+adb shell "am start -W -a android.intent.action.SEND -t text/plain -n $PKG/.ui.MainActivity --es android.intent.extra.TEXT \"\$(cat /data/local/tmp/recipe.txt)\"" | tee -a "$NOTES"
+shot 02-review-shared-text 5
+adb shell input swipe 540 1700 540 700 300
+shot 03-review-lists 2
+tap text "Save"
+shot 04-recipe-page 4
+tap desc "More servings"
+tap desc "More servings"
+shot 05-recipe-more-servings 2
+tap text "400 g spaghetti"
+shot 06-ingredient-ticked 1
+tap text "Steps · 3"
+shot 07-steps 2
+# Shared text keeps no original, so there is no Original card to open here.
+tap desc "More"
+shot 09-recipe-menu 2
+back 1
+back
+shot 10-library-one 3
+
+# The Add sheet, then a typed recipe.
+front
+tap_fab
+shot 11-add-sheet 2
+tap text "Paste a link"
+shot 12-paste-link 2
+back
+front
+tap_fab
+tap text "Type it in"
+shot 13-blank-recipe 3
+back
+tap text "Discard"
+shot 14-library-after-discard 2
+
+# Search.
+front
+tap text "Search recipes, ingredients, authors"
+adb shell input text "garlic"
+shot 15-search 2
+back 1
+back 1
+
+# Menu: Settings (light theme), Backup, About.
+front
+tap desc "Menu"
+shot 16-menu 1
+tap text "Settings"
+shot 17-settings 2
+tap text "Light"
+shot 18-settings-light 2
+back
+shot 19-library-light 3
+tap text "Lemon garlic pasta"
+shot 20-recipe-light 3
+back
+tap desc "Menu"
+tap text "Settings"
+tap text "Dark"
+tap text "Backup"
+shot 21-backup 3
+back
+tap_scrolling text "Updates"
+shot 22-updates 4
+back
+tap_scrolling text "About Cookbook Recipes"
+shot 23-about 3
+xy=$(centre_match prefix "See all")
+if [ -n "$xy" ]; then adb shell input tap $xy; note "tapped See all at $xy"; else note "MISSING \"See all\" features row"; fi
+shot 24-about-features 2
+back
+tap_scrolling text "Changelog"
+shot 25-changelog 3
+back
+for i in 1 2 3 4 5; do adb shell input swipe 540 1800 540 400 300; done
+shot 26-about-bottom 2
+back
+back
+shot 27-home-again 3
+
+kill "$REC" 2> /dev/null
+sleep 3
+adb pull /sdcard/run.mp4 "$OUT/run.mp4" > /dev/null 2>&1 || note "no screen recording"
+
+adb logcat -d > "$OUT/logcat.txt"
+adb logcat -d -b crash > "$OUT/crash.txt"
+rm -f "$OUT/.ui.xml" "$OUT/.recipe.txt"
+
+if grep -q "Process: $PKG" "$OUT/crash.txt"; then
+    note "CRASH: see crash.txt"
+    exit 1
+fi
+if ! adb shell pidof "$PKG" > /dev/null; then
+    note "The app isn't running at the end of the test"
+    exit 1
+fi
+note "No crashes"

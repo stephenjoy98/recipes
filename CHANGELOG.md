@@ -1,0 +1,25 @@
+# Changelog
+
+Everything that changes in Cookbook Recipes, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-12
+
+### Added
+
+- **Recipes**: a searchable library of your recipes as cards with their cover picture, filtered by favourites and tags.
+- **Save from any app**: share a link to a recipe site, screenshots or photos, a PDF, or some text to Cookbook
+  Recipes. Links are read from the recipe data the page publishes (title, author, published date, pictures,
+  servings, time, ingredients and steps), or from its text; pictures and PDFs are read with on-device text
+  recognition.
+- **Add recipe**: paste a link, pick photos or screenshots, take a photo, open a PDF, or type it in.
+- **Review before saving**: every imported recipe opens prefilled so you can fix the title, pictures and cover,
+  author, published date, servings, time, tags, source, ingredients, steps and notes.
+- **Recipe page**: pictures, author and date, the source link, Ingredients and Steps, a servings stepper that scales
+  the amounts, tick-off ingredients and steps, notes, keep the screen on, share as text, edit and delete.
+- **Original**: the page as it was saved, the PDF, or the pictures, kept with each recipe.
+- **Backup** to your own Google account with Firebase: back up now or automatically (every 6 or 12 hours, daily or
+  weekly), pictures and originals included or not, only on Wi-Fi, and restore with a preview.
+- Settings (theme, colours from your wallpaper, Material expressive), About with my other apps, and updates from
+  GitHub releases (stable, new features only, or beta).
