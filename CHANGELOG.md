@@ -4,6 +4,13 @@ Everything that changes in Cookbook Recipes, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-13
+
+### Changed
+
+- The list of my other apps on the About page shows straight away, even offline on a new install. It now comes from
+  the same shared library as the rest of the look.
+
 ## [1.1.0] - 2026-12-13
 
 ### Changed
