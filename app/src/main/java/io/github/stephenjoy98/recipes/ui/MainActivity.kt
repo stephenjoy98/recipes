@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.haptics.*
+
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -127,6 +129,7 @@ object Drafts {
                     is ImportRequest.Text -> Importer.fromText(request.text)
                 }
                 current.value = draft
+                Haptics.play(app, Haptic.DONE)
                 onReady()
             } finally {
                 reading.value = null

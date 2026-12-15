@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.DrawableRes
@@ -102,7 +103,7 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
                 }
                 recipe.sourceUrl?.let { url ->
                     Row(
-                        Modifier.padding(top = 6.dp).clip(RoundedCornerShape(8.dp)).clickable { browse(url) }.padding(vertical = 4.dp),
+                        Modifier.padding(top = 6.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = tapped { browse(url) }).padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         MaterialIcon(R.drawable.ic_link, null, Modifier.size(18.dp), MaterialTheme.colorScheme.primary)
@@ -119,14 +120,14 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
                 if (chips.isNotEmpty()) {
                     FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         chips.forEach { (icon, label) ->
-                            AssistChip(onClick = {}, label = { Text(label) }, leadingIcon = { MaterialIcon(icon, null, Modifier.size(18.dp)) })
+                            AssistChip(onClick = tapped {}, label = { Text(label) }, leadingIcon = { MaterialIcon(icon, null, Modifier.size(18.dp)) })
                         }
                     }
                 }
 
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 16.dp)) {
                     listOf("Ingredients · ${recipe.ingredients.size}", "Steps · ${recipe.steps.size}").forEachIndexed { i, label ->
-                        SegmentedButton(selected = tab == i, onClick = { tab = i }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
+                        SegmentedButton(selected = tab == i, onClick = tapped(Haptic.SELECT) { tab = i }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -154,10 +155,10 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
                             Text(line.trimEnd(':'), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
                         } else {
                             Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { ticked = if (on) ticked - i else ticked + i },
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = tapped { ticked = if (on) ticked - i else ticked + i }),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Checkbox(on, onCheckedChange = { ticked = if (on) ticked - i else ticked + i })
+                                Checkbox(on, onCheckedChange = switched { ticked = if (on) ticked - i else ticked + i })
                                 Text(
                                     Quantities.scale(line, factor),
                                     style = MaterialTheme.typography.bodyLarge,
@@ -178,7 +179,7 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
                             n++
                             val on = i in done
                             Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { done = if (on) done - i else done + i }
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = tapped { done = if (on) done - i else done + i })
                                     .padding(vertical = 10.dp),
                             ) {
                                 StepNumber(n)
@@ -201,7 +202,7 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
                 }
                 if (recipe.originals.isNotEmpty()) {
                     Surface(
-                        onClick = { open(Page.Original(recipe.id)) }, shape = RoundedCornerShape(16.dp),
+                        onClick = tapped { open(Page.Original(recipe.id)) }, shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                     ) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -229,7 +230,7 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
             Overlay {
                 TipIconButton(if (recipe.favourite) R.drawable.ic_favorite else R.drawable.ic_favorite_border,
                     if (recipe.favourite) "Remove from favourites" else "Add to favourites",
-                    { scope.launch { RecipeStore.setFavourite(recipe.id, !recipe.favourite) } })
+                    { scope.launch { RecipeStore.setFavourite(recipe.id, !recipe.favourite) } }, kind = if (recipe.favourite) Haptic.OFF else Haptic.ON)
             }
             Spacer(Modifier.width(6.dp))
             Overlay { TipIconButton(R.drawable.ic_share, "Share", { share(context, recipe) }) }
@@ -237,7 +238,7 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
             Box {
                 Overlay { TipIconButton(R.drawable.ic_more_vert, "More", { menu = true }) }
                 DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text("Edit") }, leadingIcon = { MaterialIcon(R.drawable.ic_edit, null) }, onClick = {
+                    DropdownMenuItem(text = { Text("Edit") }, leadingIcon = { MaterialIcon(R.drawable.ic_edit, null) }, onClick = tapped {
                         menu = false
                         Drafts.current.value = Importer.editing(recipe)
                         open(Page.Edit)
@@ -245,9 +246,9 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
                     DropdownMenuItem(
                         text = { Text(if (keepOn) "Let the screen turn off" else "Keep the screen on") },
                         leadingIcon = { MaterialIcon(R.drawable.ic_light_mode, null) },
-                        onClick = { menu = false; keepOn = !keepOn },
+                        onClick = tapped { menu = false; keepOn = !keepOn },
                     )
-                    DropdownMenuItem(text = { Text("Delete") }, leadingIcon = { MaterialIcon(R.drawable.ic_delete, null) }, onClick = {
+                    DropdownMenuItem(text = { Text("Delete") }, leadingIcon = { MaterialIcon(R.drawable.ic_delete, null) }, onClick = tapped(Haptic.WARNING) {
                         menu = false; confirmDelete = true
                     })
                 }
@@ -260,8 +261,8 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
             onDismiss = { confirmDelete = false },
             title = "Delete this recipe?",
             text = { Text("\"${recipe.title}\" and its pictures will be deleted from this phone and, at the next backup, from your backup.") },
-            confirm = { TextButton(onClick = { confirmDelete = false; scope.launch { RecipeStore.delete(recipe.id); onBack() } }) { Text("Delete") } },
-            dismiss = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            confirm = { TextButton(onClick = tapped(Haptic.REJECT) { confirmDelete = false; scope.launch { RecipeStore.delete(recipe.id); onBack() } }) { Text("Delete") } },
+            dismiss = { TextButton(onClick = tapped { confirmDelete = false }) { Text("Cancel") } },
         )
     }
 }

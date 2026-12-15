@@ -28,7 +28,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 
 - Every app ships README (features, privacy, install, build), docs/ARCHITECTURE.md, CONTRIBUTING.md, NOTICE,
   THIRD_PARTY_NOTICES.md and KDoc on public code; keep them true with every release (added here in 1.1.0).
-- Version only in `gradle.properties` → `appVersion` (currently **1.1.1**); versionCode = MAJOR*10000 + MINOR*100 +
+- Version only in `gradle.properties` → `appVersion` (currently **1.2.0**); versionCode = MAJOR*10000 + MINOR*100 +
   PATCH; the build fails without a `## [x.y.z]` CHANGELOG entry. Keep README, THIRD_PARTY_NOTICES and About `FEATURES`
   in sync. Before/after pictures of visible changes in `docs/screenshots/<x.y.z>/`.
 
@@ -121,4 +121,8 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   to `AppTheme`, its About text, `FEATURES` and `LIBRARIES`. Rules still apply: settings rows are tiles (outer corners
   24 dp expressive / 16 dp, inner 4 dp, 2 dp gaps), a new feature's tile is highlighted with a NEW badge until people
   have tried it, theme buttons Light · Dark · System.
+- **Haptics** (user, 2026-12-15: "different type of actions must have different haptic feel"): app-common's engine,
+  `tapped { }` / `tapped(Haptic.X) { }` / `switched { }` on every control, `Haptics.play(Haptic.X)` for outcomes
+  (CONFIRM saved/backed up, REJECT failed/deleted, WARNING before a destructive question, DONE import read); never
+  wrap `SettingRow`/About parts (they buzz already); Settings → Feel → `vibrationTile()`.
 

@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -61,10 +62,10 @@ fun MaterialIcon(@DrawableRes res: Int, contentDescription: String?, modifier: M
     else Icon(painterResource(res), contentDescription, modifier)
 }
 
-/** An icon button with a long-press tooltip showing its label. */
+/** An icon button with a long-press tooltip showing its label; it buzzes [kind] (app-common haptics) when tapped. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TipIconButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun TipIconButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, kind: Haptic = Haptic.TAP) {
     // The outer Box carries layout modifiers so alignment inside a parent Box still works.
     Box(modifier) {
         TooltipBox(
@@ -72,7 +73,7 @@ fun TipIconButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit, mo
             tooltip = { PlainTooltip { Text(label) } },
             state = rememberTooltipState(),
         ) {
-            IconButton(onClick = onClick, enabled = enabled) { MaterialIcon(icon, label) }
+            IconButton(onClick = tapped(kind, onClick), enabled = enabled) { MaterialIcon(icon, label) }
         }
     }
 }
@@ -135,7 +136,7 @@ fun ReadingDialog(message: String, onCancel: () -> Unit) {
     WideAlertDialog(
         onDismiss = {},
         title = "Adding a recipe",
-        confirm = { TextButton(onClick = onCancel) { Text("Cancel") } },
+        confirm = { TextButton(onClick = tapped(onClick = onCancel)) { Text("Cancel") } },
         text = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp)

@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -63,6 +64,7 @@ fun SettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                     )
                 }
             }
+            SettingsGroup("Feel") { vibrationTile() }
             SettingsGroup("Your recipes") {
                 val backupText = when {
                     !FirebaseGate.isConfigured(context) -> "Not set up in this build"
@@ -97,7 +99,7 @@ fun ThemeChoice(theme: ThemeMode, onPick: (ThemeMode) -> Unit) {
         modes.forEachIndexed { i, (mode, label) ->
             SegmentedButton(
                 selected = theme == mode,
-                onClick = { onPick(mode) },
+                onClick = tapped(Haptic.SELECT) { onPick(mode) },
                 shape = SegmentedButtonDefaults.itemShape(i, modes.size),
             ) { Text(label) }
         }
