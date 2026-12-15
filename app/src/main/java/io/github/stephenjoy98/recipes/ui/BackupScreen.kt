@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import android.app.Activity
 import androidx.compose.foundation.background
@@ -25,9 +26,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -214,16 +212,14 @@ private fun BackupCard(snackbar: SnackbarHostState) {
             Prefs.setAutoBackup(it)
         }
         if (auto) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)) {
-                val options = listOf(6 to "6 hours", 12 to "12 hours", 24 to "Daily", 168 to "Weekly")
-                options.forEachIndexed { i, (hours, label) ->
-                    SegmentedButton(
-                        selected = every == hours,
-                        onClick = tapped(Haptic.SELECT) { Prefs.setBackupEveryHours(hours); SyncWorker.schedule(context) },
-                        shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                    ) { Text(label, maxLines = 1) }
-                }
-            }
+            val options = listOf(6 to "6 hours", 12 to "12 hours", 24 to "Daily", 168 to "Weekly")
+            ConnectedButtonGroup(
+                labels = options.map { it.second },
+                selected = options.indexOfFirst { it.first == every },
+                onSelect = { Prefs.setBackupEveryHours(options[it].first); SyncWorker.schedule(context) },
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp),
+                showCheck = false,
+            )
         }
         ToggleRow("Back up pictures and originals", "Photos, screenshots, PDFs and saved pages too", withFiles) { Prefs.setBackupFiles(it) }
         ToggleRow("Only on Wi-Fi", "Pictures wait for Wi-Fi; recipes back up on any connection", wifiOnly, enabled = withFiles) { Prefs.setBackupWifiOnly(it) }
