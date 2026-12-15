@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import android.content.Intent
 import android.net.Uri
@@ -32,9 +33,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -125,11 +123,12 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
                     }
                 }
 
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-                    listOf("Ingredients · ${recipe.ingredients.size}", "Steps · ${recipe.steps.size}").forEachIndexed { i, label ->
-                        SegmentedButton(selected = tab == i, onClick = tapped(Haptic.SELECT) { tab = i }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
-                    }
-                }
+                ConnectedButtonGroup(
+                    labels = listOf("Ingredients · ${recipe.ingredients.size}", "Steps · ${recipe.steps.size}"),
+                    selected = tab,
+                    onSelect = { tab = it },
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                )
                 Spacer(Modifier.height(12.dp))
                 if (tab == 0) {
                     if (base != null && recipe.ingredients.isNotEmpty()) {

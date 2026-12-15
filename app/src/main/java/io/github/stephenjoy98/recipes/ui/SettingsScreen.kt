@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -10,9 +11,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -94,14 +92,12 @@ fun SettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
  */
 @Composable
 fun ThemeChoice(theme: ThemeMode, onPick: (ThemeMode) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(start = 56.dp, end = 16.dp, bottom = 16.dp)) {
-        val modes = listOf(ThemeMode.LIGHT to "Light", ThemeMode.DARK to "Dark", ThemeMode.SYSTEM to "System")
-        modes.forEachIndexed { i, (mode, label) ->
-            SegmentedButton(
-                selected = theme == mode,
-                onClick = tapped(Haptic.SELECT) { onPick(mode) },
-                shape = SegmentedButtonDefaults.itemShape(i, modes.size),
-            ) { Text(label) }
-        }
-    }
+    val modes = listOf(ThemeMode.LIGHT to "Light", ThemeMode.DARK to "Dark", ThemeMode.SYSTEM to "System")
+    // Material 3 expressive's connected button group (it buzzes by itself).
+    ConnectedButtonGroup(
+        labels = modes.map { it.second },
+        selected = modes.indexOfFirst { it.first == theme },
+        onSelect = { onPick(modes[it].first) },
+        modifier = Modifier.fillMaxWidth().padding(start = 56.dp, end = 16.dp, bottom = 16.dp),
+    )
 }

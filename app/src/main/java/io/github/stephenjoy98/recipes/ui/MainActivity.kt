@@ -1,5 +1,10 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.ui.PredictiveBackPages
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.unit.IntOffset
+import io.github.stephenjoy98.common.theme.effectsSpring
+import io.github.stephenjoy98.common.theme.LocalExpressive
 import io.github.stephenjoy98.common.haptics.*
 
 import android.app.PendingIntent
@@ -13,7 +18,6 @@ import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -255,7 +259,6 @@ private fun App(requested: String?, shared: ImportRequest?, onHandled: () -> Uni
     val context = LocalContext.current
     val stack = rememberSaveable(saver = stackSaver) { mutableStateListOf() }
     var popping by remember { mutableStateOf(false) }
-    var backProgress by remember { mutableFloatStateOf(0f) }
     var whatsNew by remember { mutableStateOf<List<Release>?>(null) }
     val reading by Drafts.reading.collectAsStateWithLifecycle()
     // Keeps each page's saved state (filter, search, scroll) while it's in the stack, so coming back restores it.
@@ -314,34 +317,16 @@ private fun App(requested: String?, shared: ImportRequest?, onHandled: () -> Uni
     }
 
     // Predictive back: the page shrinks a little with the gesture, then goes.
-    PredictiveBackHandler(enabled = stack.isNotEmpty() && reading == null) { progress ->
-        try {
-            progress.collect { backProgress = it.progress }
-            backProgress = 0f
-            pop()
-        } catch (e: CancellationException) {
-            backProgress = 0f
-            throw e
-        }
-    }
-
-    AnimatedContent(
-        targetState = stack.lastOrNull(),
-        transitionSpec = {
-            val dir = if (popping) -1 else 1
-            (slideInHorizontally(tween(300)) { dir * it / 5 } + fadeIn(tween(300)))
-                .togetherWith(slideOutHorizontally(tween(300)) { -dir * it / 5 } + fadeOut(tween(200)))
-        },
-        label = "pages",
+    // The pages, with Material 3 expressive motion and predictive back (app-common): the back gesture shrinks the
+    // page over the one it goes back to.
+    PredictiveBackPages(
+        current = stack.lastOrNull(),
+        previous = stack.getOrNull(stack.size - 2),
+        canGoBack = stack.isNotEmpty() && reading == null,
+        backwards = popping,
+        onBack = ::pop,
     ) { page ->
-        val scale = if (page != null && page == stack.lastOrNull()) 1f - 0.08f * backProgress else 1f
-        Box(
-            Modifier.fillMaxSize().graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                transformOrigin = TransformOrigin(0.5f, 0.5f)
-            },
-        ) {
+        Box(Modifier.fillMaxSize()) {
             Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
                 saved.SaveableStateProvider(page?.key() ?: "library") {
                     when (page) {
