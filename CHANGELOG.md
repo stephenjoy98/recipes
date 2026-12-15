@@ -14,7 +14,8 @@ Everything that changes in Cookbook Recipes, newest first. The format follows
 - **Predictive back, Material 3 expressive style**: swiping back from a page shrinks it, rounds its corners and leans
   it with your finger, with the page you're going back to already showing behind it. Let go and it finishes from
   there; change your mind and it springs back.
-- **Firmer vibration**: every kind of haptic is a step stronger.
+- **Stronger vibration**: every kind of haptic now plays at full strength; taps are a light click rather than a
+  faint tick.
 
 ## [1.2.0] - 2026-12-15
 
