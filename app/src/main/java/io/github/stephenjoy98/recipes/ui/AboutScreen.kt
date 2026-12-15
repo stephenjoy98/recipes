@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -77,6 +78,7 @@ private val FEATURES = listOf(
     R.drawable.ic_search to "Search titles, ingredients, authors, tags and notes; filter by favourites and tags",
     R.drawable.ic_backup to "Backs up recipes with their pictures and originals to your Google account, automatically or by hand, and restores them on a new phone",
     R.drawable.ic_share to "Shares a recipe as text, with its link",
+    R.drawable.ic_touch_app to "A different vibration for each kind of action: tap, choose, switch, done, warning, failed, finished",
     R.drawable.ic_palette to "Light and dark themes, colours from your wallpaper, and Material expressive",
     R.drawable.ic_open_in_new to "Lists my other apps: open the ones you have, read about and install the others",
     R.drawable.ic_system_update to "Updates itself from GitHub releases: stable, new features only, or beta, by hand or automatically",
@@ -246,7 +248,7 @@ fun WhatsNewSheet(releases: List<Release>, onDismiss: () -> Unit) {
         Column(Modifier.padding(horizontal = 24.dp).verticalScroll(rememberScrollState())) {
             Text("What's new", style = MaterialTheme.typography.headlineSmall)
             releases.forEach { ReleaseNotes(it) }
-            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp)) { Text("Got it") }
+            Button(onClick = tapped(onClick = onDismiss), modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp)) { Text("Got it") }
         }
     }
 }

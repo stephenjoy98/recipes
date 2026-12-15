@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -161,6 +162,7 @@ fun EditScreen(onClose: () -> Unit, onSaved: (String) -> Unit) {
             val used = recipe.files.toSet()
             RecipeStore.save(recipe, files.filterKeys { it in used })
             saving = false
+            Haptics.play(Haptic.CONFIRM)
             onSaved(recipe.id)
         }
     }
@@ -174,7 +176,7 @@ fun EditScreen(onClose: () -> Unit, onSaved: (String) -> Unit) {
                 title = { Text(if (isNew) "New recipe" else "Edit recipe") },
                 navigationIcon = { TipIconButton(R.drawable.ic_close, if (isNew) "Discard" else "Close", { if (needsConfirm) confirmClose = true else onClose() }) },
                 actions = {
-                    Button(onClick = ::save, enabled = !saving, modifier = Modifier.padding(end = 12.dp)) { Text("Save") }
+                    Button(onClick = tapped(onClick = ::save), enabled = !saving, modifier = Modifier.padding(end = 12.dp)) { Text("Save") }
                 },
             )
         },
@@ -196,7 +198,7 @@ fun EditScreen(onClose: () -> Unit, onSaved: (String) -> Unit) {
                 Box(
                     Modifier.size(96.dp).clip(RoundedCornerShape(12.dp))
                         .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-                        .clickable { addPictures.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        .clickable(onClick = tapped { addPictures.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }),
                     contentAlignment = Alignment.Center,
                 ) { MaterialIcon(R.drawable.ic_add_photo_alternate, "Add pictures", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
@@ -207,7 +209,7 @@ fun EditScreen(onClose: () -> Unit, onSaved: (String) -> Unit) {
             Field("Title", title, { edit { title = it } }, capitalize = true)
             Field("Author", author, { edit { author = it } }, icon = R.drawable.ic_person, capitalize = true)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DateField(formatPublished(published), Modifier.weight(1f), onClick = { pickDate = true }, onClear = { edit { published = null } })
+                DateField(formatPublished(published), Modifier.weight(1f), onClick = tapped { pickDate = true }, onClear = { edit { published = null } })
                 Field("Serves", servings, { edit { servings = it } }, Modifier.weight(1f), icon = R.drawable.ic_restaurant)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -246,12 +248,12 @@ fun EditScreen(onClose: () -> Unit, onSaved: (String) -> Unit) {
         DatePickerDialog(
             onDismissRequest = { pickDate = false },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(onClick = tapped {
                     state.selectedDateMillis?.let { ms -> edit { published = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate().toString() } }
                     pickDate = false
                 }) { Text("OK") }
             },
-            dismissButton = { TextButton(onClick = { pickDate = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = tapped { pickDate = false }) { Text("Cancel") } },
         ) { DatePicker(state, title = { Text("Published", Modifier.padding(start = 24.dp, top = 16.dp)) }) }
     }
 
@@ -259,8 +261,8 @@ fun EditScreen(onClose: () -> Unit, onSaved: (String) -> Unit) {
         WideAlertDialog(
             onDismiss = { confirmClose = false },
             title = if (isNew) "Discard this recipe?" else "Discard your changes?",
-            confirm = { TextButton(onClick = { confirmClose = false; onClose() }) { Text("Discard") } },
-            dismiss = { TextButton(onClick = { confirmClose = false }) { Text("Keep editing") } },
+            confirm = { TextButton(onClick = tapped(Haptic.REJECT) { confirmClose = false; onClose() }) { Text("Discard") } },
+            dismiss = { TextButton(onClick = tapped { confirmClose = false }) { Text("Keep editing") } },
         )
     }
 }
@@ -292,7 +294,7 @@ private fun Banner(found: Found, problem: String?) {
 
 @Composable
 private fun PictureTile(file: File?, cover: Boolean, onCover: () -> Unit, onRemove: () -> Unit) {
-    Box(Modifier.size(96.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onCover)) {
+    Box(Modifier.size(96.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = tapped(onClick = onCover))) {
         RecipeImage(file, Modifier.fillMaxSize(), targetPx = 200)
         if (cover) {
             Text(
@@ -303,7 +305,7 @@ private fun PictureTile(file: File?, cover: Boolean, onCover: () -> Unit, onRemo
         }
         Box(
             Modifier.align(Alignment.TopEnd).padding(4.dp).size(26.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.6f))
-                .clickable(onClick = onRemove),
+                .clickable(onClick = tapped(onClick = onRemove)),
             contentAlignment = Alignment.Center,
         ) { MaterialIcon(R.drawable.ic_close, "Remove picture", Modifier.size(16.dp), Color.White) }
     }
@@ -347,7 +349,7 @@ private fun ListSection(title: String, items: List<String>, editing: Boolean, bu
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("$title · ${items.size}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            TextButton(onClick = onEdit) { Text(if (editing) "Done" else "Edit") }
+            TextButton(onClick = tapped(onClick = onEdit)) { Text(if (editing) "Done" else "Edit") }
         }
         if (editing) {
             editor()
@@ -369,7 +371,7 @@ private fun ListSection(title: String, items: List<String>, editing: Boolean, bu
             }
             if (items.size > shown.size) {
                 Text("+ ${items.size - shown.size} more", style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 26.dp, top = 2.dp).clickable(onClick = onEdit))
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 26.dp, top = 2.dp).clickable(onClick = tapped(onClick = onEdit)))
             }
         }
     }

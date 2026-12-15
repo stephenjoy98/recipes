@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
@@ -124,7 +125,7 @@ fun LibraryScreen(open: (Page) -> Unit, import: (ImportRequest) -> Unit, onNew: 
         contentWindowInsets = WindowInsets(0),
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { adding = true },
+                onClick = tapped { adding = true },
                 expanded = atTop || all.isEmpty(),
                 icon = { MaterialIcon(R.drawable.ic_add, null) },
                 text = { Text("Add recipe") },
@@ -150,13 +151,13 @@ fun LibraryScreen(open: (Page) -> Unit, import: (ImportRequest) -> Unit, onNew: 
                             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 12.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            FilterChip(filter == null, onClick = { filter = null }, label = { Text("All · ${all.size}") })
+                            FilterChip(filter == null, onClick = tapped(Haptic.SELECT) { filter = null }, label = { Text("All · ${all.size}") })
                             FilterChip(
-                                filter == "", onClick = { filter = if (filter == "") null else "" }, label = { Text("Favourites") },
+                                filter == "", onClick = tapped(Haptic.SELECT) { filter = if (filter == "") null else "" }, label = { Text("Favourites") },
                                 leadingIcon = { MaterialIcon(R.drawable.ic_favorite, null, Modifier.size(18.dp)) },
                             )
                             for (t in tags) {
-                                FilterChip(filter.equals(t, true), onClick = { filter = if (filter.equals(t, true)) null else t }, label = { Text(t) })
+                                FilterChip(filter.equals(t, true), onClick = tapped(Haptic.SELECT) { filter = if (filter.equals(t, true)) null else t }, label = { Text(t) })
                             }
                         }
                     }
@@ -195,16 +196,16 @@ private fun ProfileButton(open: (Page) -> Unit) {
         if (u != null) {
             val letter = (u.displayName ?: u.email ?: "?").trim().take(1).uppercase()
             Box(
-                Modifier.padding(8.dp).size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary).clickable { menu = true },
+                Modifier.padding(8.dp).size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary).clickable(onClick = tapped { menu = true }),
                 contentAlignment = Alignment.Center,
             ) { Text(letter, color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.titleMedium) }
         } else {
             TipIconButton(R.drawable.ic_account_circle, "Menu", { menu = true })
         }
         DropdownMenu(menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(text = { Text("Backup") }, leadingIcon = { MaterialIcon(R.drawable.ic_backup, null) }, onClick = { menu = false; open(Page.Backup) })
-            DropdownMenuItem(text = { Text("Settings") }, leadingIcon = { MaterialIcon(R.drawable.ic_settings, null) }, onClick = { menu = false; open(Page.Settings) })
-            DropdownMenuItem(text = { Text("About") }, leadingIcon = { MaterialIcon(R.drawable.ic_info, null) }, onClick = { menu = false; open(Page.About) })
+            DropdownMenuItem(text = { Text("Backup") }, leadingIcon = { MaterialIcon(R.drawable.ic_backup, null) }, onClick = tapped { menu = false; open(Page.Backup) })
+            DropdownMenuItem(text = { Text("Settings") }, leadingIcon = { MaterialIcon(R.drawable.ic_settings, null) }, onClick = tapped { menu = false; open(Page.Settings) })
+            DropdownMenuItem(text = { Text("About") }, leadingIcon = { MaterialIcon(R.drawable.ic_info, null) }, onClick = tapped { menu = false; open(Page.About) })
         }
     }
 }
@@ -232,7 +233,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
 
 @Composable
 private fun RecipeCard(r: Recipe, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(onClick = tapped(onClick = onClick), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
         Column {
             Box {
                 RecipeImage(r.cover?.let { RecipeStore.file(r, it) }, Modifier.fillMaxWidth().aspectRatio(4f / 3f), targetPx = 400)
@@ -315,7 +316,7 @@ private fun AddSheet(onDismiss: () -> Unit, import: (ImportRequest) -> Unit, onN
 
 @Composable
 private fun AddRow(@DrawableRes icon: Int, title: String, subtitle: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = tapped(onClick = onClick)).padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         MaterialIcon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.padding(start = 20.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
@@ -338,8 +339,8 @@ private fun LinkDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
     WideAlertDialog(
         onDismiss = onDismiss,
         title = "Paste a link",
-        confirm = { TextButton(enabled = url != null, onClick = { url?.let(onAdd) }) { Text("Add") } },
-        dismiss = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirm = { TextButton(enabled = url != null, onClick = tapped { url?.let(onAdd) }) { Text("Add") } },
+        dismiss = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") } },
         text = {
             Column {
                 OutlinedTextField(

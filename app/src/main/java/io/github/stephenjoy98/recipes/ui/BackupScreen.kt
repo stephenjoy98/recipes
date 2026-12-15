@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -109,12 +110,12 @@ fun BackupScreen(onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
                         )
-                        Button(enabled = !busy, onClick = {
+                        Button(enabled = !busy, onClick = tapped {
                             busy = true
                             scope.launch {
                                 runCatching { Account.signIn(context as Activity) }
-                                    .onSuccess { SyncWorker.runNow(context, changed = true) }
-                                    .onFailure { snackbar.showSnackbar("Couldn't sign in: ${it.message ?: it.javaClass.simpleName}") }
+                                    .onSuccess { Haptics.play(Haptic.CONFIRM); SyncWorker.runNow(context, changed = true) }
+                                    .onFailure { Haptics.play(Haptic.REJECT); snackbar.showSnackbar("Couldn't sign in: ${it.message ?: it.javaClass.simpleName}") }
                                 busy = false
                             }
                         }) { Text("Sign in with Google") }
@@ -131,7 +132,7 @@ fun BackupScreen(onBack: () -> Unit) {
             }
             StorageCard(signedIn = u != null)
             if (u != null) {
-                TextButton(onClick = { scope.launch { Account.signOut(context) } }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                TextButton(onClick = tapped(Haptic.OFF) { scope.launch { Account.signOut(context) } }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                     Text("Sign out")
                 }
             }
@@ -170,11 +171,12 @@ private fun BackupCard(snackbar: SnackbarHostState) {
         )
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(enabled = busy == null, onClick = {
+            Button(enabled = busy == null, onClick = tapped {
                 busy = "Backing up…"
                 scope.launch {
                     runCatching { Backup.backUp(context) }
                         .onSuccess {
+                            Haptics.play(Haptic.CONFIRM)
                             snackbar.showSnackbar(
                                 when {
                                     it.nothing -> "Already up to date"
@@ -186,16 +188,16 @@ private fun BackupCard(snackbar: SnackbarHostState) {
                                 } + if (it.filesSkipped) ". Pictures wait for Wi-Fi." else "",
                             )
                         }
-                        .onFailure { snackbar.showSnackbar("Backup failed: ${it.message}") }
+                        .onFailure { Haptics.play(Haptic.REJECT); snackbar.showSnackbar("Backup failed: ${it.message}") }
                     busy = null
                 }
             }) { Text("Back up now") }
-            OutlinedButton(enabled = busy == null, onClick = {
+            OutlinedButton(enabled = busy == null, onClick = tapped {
                 busy = "Checking your backup…"
                 scope.launch {
                     runCatching { Backup.preview() }
-                        .onSuccess { if (it.isEmpty) snackbar.showSnackbar("There's nothing in your backup yet") else preview = it }
-                        .onFailure { snackbar.showSnackbar("Couldn't read your backup: ${it.message}") }
+                        .onSuccess { Haptics.play(Haptic.CONFIRM); if (it.isEmpty) snackbar.showSnackbar("There's nothing in your backup yet") else preview = it }
+                        .onFailure { Haptics.play(Haptic.REJECT); snackbar.showSnackbar("Couldn't read your backup: ${it.message}") }
                     busy = null
                 }
             }) { Text("Restore…") }
@@ -217,7 +219,7 @@ private fun BackupCard(snackbar: SnackbarHostState) {
                 options.forEachIndexed { i, (hours, label) ->
                     SegmentedButton(
                         selected = every == hours,
-                        onClick = { Prefs.setBackupEveryHours(hours); SyncWorker.schedule(context) },
+                        onClick = tapped(Haptic.SELECT) { Prefs.setBackupEveryHours(hours); SyncWorker.schedule(context) },
                         shape = SegmentedButtonDefaults.itemShape(i, options.size),
                     ) { Text(label, maxLines = 1) }
                 }
@@ -241,18 +243,18 @@ private fun BackupCard(snackbar: SnackbarHostState) {
                 )
             },
             confirm = {
-                TextButton(enabled = p.toRestore.isNotEmpty(), onClick = {
+                TextButton(enabled = p.toRestore.isNotEmpty(), onClick = tapped {
                     preview = null
                     busy = "Restoring…"
                     scope.launch {
                         runCatching { Backup.restore(p) { n -> busy = "Restoring… $n of ${p.toRestore.size}" } }
-                            .onSuccess { snackbar.showSnackbar(if (it == 1) "Restored 1 recipe" else "Restored $it recipes") }
-                            .onFailure { snackbar.showSnackbar("Restore failed: ${it.message}") }
+                            .onSuccess { Haptics.play(Haptic.CONFIRM); snackbar.showSnackbar(if (it == 1) "Restored 1 recipe" else "Restored $it recipes") }
+                            .onFailure { Haptics.play(Haptic.REJECT); snackbar.showSnackbar("Restore failed: ${it.message}") }
                         busy = null
                     }
                 }) { Text("Restore") }
             },
-            dismiss = { TextButton(onClick = { preview = null }) { Text("Cancel") } },
+            dismiss = { TextButton(onClick = tapped { preview = null }) { Text("Cancel") } },
         )
     }
 }
@@ -265,7 +267,7 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, enabled
                 color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked && enabled, onCheckedChange = onChange, enabled = enabled)
+        Switch(checked = checked && enabled, onCheckedChange = switched(onChange), enabled = enabled)
     }
 }
 

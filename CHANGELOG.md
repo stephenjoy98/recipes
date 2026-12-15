@@ -4,6 +4,18 @@ Everything that changes in Cookbook Recipes, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-15
+
+### Added
+
+- Vibration: every button, switch, tab and list row now buzzes, and each kind of action has its own feel: a light
+  tick for a tap, a softer one for picking from a list, a click for switching on and a low tick for switching off,
+  a double click when something worked (saved, set, restored), a rising buzz before something you can't undo, a
+  double thud when something failed or was deleted, and a little rising flourish when a long job finishes.
+  Saving a recipe and backups or restores click twice, a finished import ends with the flourish, favourites click on
+  and tick off, Delete and Discard warn first and thud, and failures thud.
+  Settings → Feel → Vibration turns it off (it also follows the phone's own touch feedback setting).
+
 ## [1.1.1] - 2026-12-13
 
 ### Changed

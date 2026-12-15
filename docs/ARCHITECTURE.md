@@ -32,6 +32,12 @@ The theme (`AppTheme`, `LocalExpressive`, `spatialSpring`), settings tiles (`Set
 `R.drawable` because `android.nonTransitiveRClass=false`. Change them there (see its README), then update the
 submodule here.
 
+Haptics: app-common's `haptics` package. Buttons use `onClick = tapped { … }` (TAP; `tapped(Haptic.SELECT)` for chips
+and radio rows; `tapped(Haptic.WARNING)` for what opens Delete, `tapped(Haptic.REJECT)` for Delete and Discard),
+`TipIconButton(…, kind = …)` (favourite: ON/OFF), tick boxes `switched { … }`, outcomes `Haptics.play(…)` (save and
+backup/restore CONFIRM, failures REJECT, an import that finished reading DONE). `SettingRow` and the About parts buzz
+by themselves. Settings → Feel holds `vibrationTile()`.
+
 ## Saving a recipe
 
 1. A share intent (`ACTION_SEND` / `SEND_MULTIPLE`: text, images, PDF) or the Add sheet becomes an `ImportRequest`.
