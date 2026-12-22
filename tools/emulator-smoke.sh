@@ -222,7 +222,9 @@ tap text "Paste a link"
 shot 12-paste-link 2
 back
 front
-tap_fab
+# Back closes the Paste a link dialog; the Add sheet may still be open under it.
+adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+adb shell cat /sdcard/ui.xml | grep -q 'text="Type it in"' || tap_fab
 tap text "Type it in"
 shot 13-blank-recipe 3
 back
