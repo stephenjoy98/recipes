@@ -1,5 +1,17 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.recipes.R
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.AnimatedVisibility
+import io.github.stephenjoy98.common.theme.spatialSpring
+import io.github.stephenjoy98.common.ui.dockInset
+import io.github.stephenjoy98.common.ui.LocalDockInset
+import io.github.stephenjoy98.common.ui.DockTab
+import io.github.stephenjoy98.common.ui.AppDock
+import io.github.stephenjoy98.common.changelog.WhatsNewSheet
 import io.github.stephenjoy98.common.ui.PredictiveBackPages
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.unit.IntOffset
@@ -46,9 +58,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.stephenjoy98.recipes.BuildConfig
 import io.github.stephenjoy98.recipes.cloud.SyncWorker
-import io.github.stephenjoy98.recipes.data.Changelog
+import io.github.stephenjoy98.common.changelog.Changelog
 import io.github.stephenjoy98.recipes.data.Prefs
-import io.github.stephenjoy98.recipes.data.Release
+import io.github.stephenjoy98.common.changelog.Release
 import io.github.stephenjoy98.recipes.imports.Draft
 import io.github.stephenjoy98.recipes.imports.Importer
 import io.github.stephenjoy98.recipes.update.UpdateWorker
@@ -157,6 +169,8 @@ class MainActivity : ComponentActivity() {
             RecipesTheme {
                 Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
                     App(requested.value, shared.value) { requested.value = null; shared.value = null }
+                    // The winter theme's snow falls in front of everything (app-common; off outside December to February).
+                    io.github.stephenjoy98.common.winter.Snowfall()
                 }
             }
         }
@@ -319,37 +333,60 @@ private fun App(requested: String?, shared: ImportRequest?, onHandled: () -> Uni
     // Predictive back: the page shrinks a little with the gesture, then goes.
     // The pages, with Material 3 expressive motion and predictive back (app-common): the back gesture shrinks the
     // page over the one it goes back to.
-    PredictiveBackPages(
-        current = stack.lastOrNull(),
-        previous = stack.getOrNull(stack.size - 2),
-        canGoBack = stack.isNotEmpty() && reading == null,
-        backwards = popping,
-        onBack = ::pop,
-    ) { page ->
-        Box(Modifier.fillMaxSize()) {
-            Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-                saved.SaveableStateProvider(page?.key() ?: "library") {
-                    when (page) {
-                        null -> LibraryScreen(::open, ::import, onNew = { Drafts.current.value = Importer.blank(); open(Page.Edit) })
-                        // A page that's animating out may still call back (its recipe or draft just went away):
-                        // it only closes itself while it's still on top.
-                        is Page.Recipe -> RecipeScreen(page.id, { if (stack.lastOrNull() == page) pop() }, ::open)
-                        Page.Edit -> EditScreen(onClose = { if (stack.lastOrNull() == Page.Edit) pop() }, onSaved = { id ->
-                            SyncWorker.runNow(context, changed = true)
-                            // A new recipe opens; an edited one goes back to its page.
-                            if (stack.getOrNull(stack.lastIndex - 1) == Page.Recipe(id)) pop() else replace(Page.Recipe(id))
-                            Drafts.current.value = null
-                        })
-                        is Page.Original -> OriginalScreen(page.id, { if (stack.lastOrNull() == page) pop() })
-                        Page.Settings -> SettingsScreen(::pop, ::open)
-                        Page.Backup -> BackupScreen(::pop)
-                        Page.About -> AboutScreen(::pop, ::open)
-                        Page.Changelog -> ChangelogScreen(::pop)
-                        Page.Features -> FeaturesScreen(::pop)
-                        Page.Updates -> UpdatesScreen(::pop)
+    // The pages leave room at the bottom for the dock (app-common), which floats over them.
+    CompositionLocalProvider(LocalDockInset provides dockInset()) {
+        PredictiveBackPages(
+            current = stack.lastOrNull(),
+            previous = stack.getOrNull(stack.size - 2),
+            canGoBack = stack.isNotEmpty() && reading == null,
+            backwards = popping,
+            onBack = ::pop,
+        ) { page ->
+            Box(Modifier.fillMaxSize()) {
+                Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+                    saved.SaveableStateProvider(page?.key() ?: "library") {
+                        when (page) {
+                            null -> LibraryScreen(::open, ::import, onNew = { Drafts.current.value = Importer.blank(); open(Page.Edit) })
+                            // A page that's animating out may still call back (its recipe or draft just went away):
+                            // it only closes itself while it's still on top.
+                            is Page.Recipe -> RecipeScreen(page.id, { if (stack.lastOrNull() == page) pop() }, ::open)
+                            Page.Edit -> EditScreen(onClose = { if (stack.lastOrNull() == Page.Edit) pop() }, onSaved = { id ->
+                                SyncWorker.runNow(context, changed = true)
+                                // A new recipe opens; an edited one goes back to its page.
+                                if (stack.getOrNull(stack.lastIndex - 1) == Page.Recipe(id)) pop() else replace(Page.Recipe(id))
+                                Drafts.current.value = null
+                            })
+                            is Page.Original -> OriginalScreen(page.id, { if (stack.lastOrNull() == page) pop() })
+                            Page.Settings -> SettingsScreen(::pop, ::open)
+                            Page.Backup -> BackupScreen(::pop)
+                            Page.About -> AboutScreen(::pop, ::open)
+                            Page.Changelog -> ChangelogScreen(::pop)
+                            Page.Features -> FeaturesScreen(::pop)
+                            Page.Updates -> UpdatesScreen(::pop)
+                        }
                     }
                 }
             }
+        }
+    }
+    // app-common's dock, the same in every app: Recipes on the left, Settings on the right. It shows on the first page
+    // and on Settings; the pages opened from them have a back arrow instead.
+    val onSettings = stack.lastOrNull() == Page.Settings
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        AnimatedVisibility(
+            visible = stack.isEmpty() || onSettings,
+            enter = slideInVertically(spatialSpring()) { it } + fadeIn(effectsSpring()),
+            exit = slideOutVertically(spatialSpring()) { it } + fadeOut(effectsSpring()),
+        ) {
+            AppDock(
+                home = DockTab("Recipes", R.drawable.ic_menu_book),
+                settings = DockTab("Settings", R.drawable.ic_settings),
+                selected = if (onSettings) 1 else 0,
+                onSelect = { i ->
+                    if (i == 0) while (stack.isNotEmpty()) pop()
+                    else if (!onSettings) { while (stack.isNotEmpty()) pop(); open(Page.Settings) }
+                },
+            )
         }
     }
 

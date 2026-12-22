@@ -241,7 +241,9 @@ back 1
 front
 tap desc "Menu"
 shot 16-menu 1
-tap text "Settings"
+back 1
+# Settings is in the dock (1.4.0), on the right.
+tap desc "Settings"
 shot 17-settings 2
 tap text "Light"
 shot 18-settings-light 2
@@ -250,8 +252,7 @@ shot 19-library-light 3
 tap text "Lemon garlic pasta"
 shot 20-recipe-light 3
 back
-tap desc "Menu"
-tap text "Settings"
+tap desc "Settings"
 tap text "Dark"
 tap text "Backup"
 shot 21-backup 3
@@ -273,6 +274,26 @@ shot 26-about-bottom 2
 back
 back
 shot 27-home-again 3
+
+# 1.x (2026-12-22): the winter switch, then What's new after an update (short, then all the notes). Pretends the
+# last version seen was 1.0.0 and opens the app again.
+adb shell am force-stop "$PKG"; sleep 1
+adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+sleep 3
+shot 90-home-dock 2
+tap desc "Settings"
+tap_scrolling text "Winter"
+shot 91-winter-switched 2
+tap_scrolling text "Winter"
+shot 92-winter-back 2
+adb shell am force-stop "$PKG"; sleep 1
+adb shell "run-as $PKG sed -i 's|name=\"last_seen_version\">[^<]*<|name=\"last_seen_version\">1.0.0<|' shared_prefs/recipes.xml"
+adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+shot 93-whats-new-short 6
+tap text "All the notes"
+shot 94-whats-new-all 3
+tap text "Got it"
+shot 95-after-whats-new 2
 
 kill "$REC" 2> /dev/null
 sleep 3

@@ -11,7 +11,7 @@ import androidx.core.app.NotificationCompat
 import io.github.stephenjoy98.recipes.BuildConfig
 import io.github.stephenjoy98.recipes.R
 import io.github.stephenjoy98.recipes.data.Prefs
-import io.github.stephenjoy98.recipes.data.SemVer
+import io.github.stephenjoy98.common.changelog.SemVer
 import io.github.stephenjoy98.recipes.data.UpdateFrequency
 import io.github.stephenjoy98.recipes.ui.MainActivity
 import kotlinx.coroutines.Dispatchers
