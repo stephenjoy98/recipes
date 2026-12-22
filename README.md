@@ -18,6 +18,9 @@ with Firebase.
 - Settings as rounded tiles, light and dark themes, colours from your wallpaper and Material expressive, the same
   look as the owner's other apps.
 - Updates itself from GitHub releases (stable, new features only, or beta); About lists the owner's other apps.
+- **Dock**: a floating dock at the bottom, the same in all my apps: Recipes · Settings.
+- **Winter**: from December to February snow falls over the pages and settles on the cards (Settings → Look →
+  Winter turns it off or on).
 
 ## Privacy
 

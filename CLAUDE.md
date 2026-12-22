@@ -28,7 +28,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 
 - Every app ships README (features, privacy, install, build), docs/ARCHITECTURE.md, CONTRIBUTING.md, NOTICE,
   THIRD_PARTY_NOTICES.md and KDoc on public code; keep them true with every release (added here in 1.1.0).
-- Version only in `gradle.properties` → `appVersion` (currently **1.3.0**); versionCode = MAJOR*10000 + MINOR*100 +
+- Version only in `gradle.properties` → `appVersion` (currently **1.4.0**); versionCode = MAJOR*10000 + MINOR*100 +
   PATCH; the build fails without a `## [x.y.z]` CHANGELOG entry. Keep README, THIRD_PARTY_NOTICES and About `FEATURES`
   in sync. Before/after pictures of visible changes in `docs/screenshots/<x.y.z>/`.
 
@@ -134,3 +134,8 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   M3 Expressive specs. Waypoint did it first (1.11.0); haptic strengths were raised a step in app-common the same day.
 - Predictive back: app-common's `PredictiveBackPages` (seekable: previous page behind, top page shrinks, rounds and
   leans with the gesture) holds the page stack in `MainActivity`; Location Ticker's `PageHost` does the same its own way.
+- **1.4.0 (owner, 2026-12-22, mockup approved in Waypoint `docs/design/dock-everywhere-mockup.png`)**: app-common's
+  `AppDock` (Recipes · Settings; home always left, Settings always right, the rest is this app's), shown on the first page and
+  on Settings; the top bar's gear is gone. What's new is app-common's short `WhatsNewSheet` (`changelog/`, this app's
+  own `data/Changelog.kt` removed). Winter theme: `ProvideSnow` in the theme, `Snowfall()` over the app,
+  `winterTile()` in Settings → Look.

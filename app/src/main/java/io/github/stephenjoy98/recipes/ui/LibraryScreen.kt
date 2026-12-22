@@ -1,5 +1,8 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.ui.DOCK_GAP
+import io.github.stephenjoy98.common.ui.DOCK_HEIGHT
+import io.github.stephenjoy98.common.ui.LocalDockInset
 import io.github.stephenjoy98.common.haptics.*
 import android.content.ClipboardManager
 import android.content.Context
@@ -129,7 +132,8 @@ fun LibraryScreen(open: (Page) -> Unit, import: (ImportRequest) -> Unit, onNew: 
                 expanded = atTop || all.isEmpty(),
                 icon = { MaterialIcon(R.drawable.ic_add, null) },
                 text = { Text("Add recipe") },
-                modifier = Modifier.navigationBarsPadding(),
+                // Above the dock (app-common), which floats over the bottom of the page.
+                modifier = Modifier.navigationBarsPadding().padding(bottom = DOCK_HEIGHT + DOCK_GAP),
             )
         },
     ) { padding ->
@@ -137,7 +141,7 @@ fun LibraryScreen(open: (Page) -> Unit, import: (ImportRequest) -> Unit, onNew: 
             columns = GridCells.Adaptive(170.dp),
             state = grid,
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 112.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 112.dp + LocalDockInset.current),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -204,7 +208,6 @@ private fun ProfileButton(open: (Page) -> Unit) {
         }
         DropdownMenu(menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(text = { Text("Backup") }, leadingIcon = { MaterialIcon(R.drawable.ic_backup, null) }, onClick = tapped { menu = false; open(Page.Backup) })
-            DropdownMenuItem(text = { Text("Settings") }, leadingIcon = { MaterialIcon(R.drawable.ic_settings, null) }, onClick = tapped { menu = false; open(Page.Settings) })
             DropdownMenuItem(text = { Text("About") }, leadingIcon = { MaterialIcon(R.drawable.ic_info, null) }, onClick = tapped { menu = false; open(Page.About) })
         }
     }
