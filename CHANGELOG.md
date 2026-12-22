@@ -14,7 +14,7 @@ Everything that changes in Cookbook Recipes, newest first. The format follows
 ### Changed
 
 - A floating dock at the bottom, the same in all my apps: Recipes · Settings, with Recipes always on the left and Settings
-  always on the right. Settings moved there from the top bar.
+  always on the right. Settings moved there from the profile menu, and Add recipe sits just above the dock.
 - What's new after an update is short: each change in a few words, newest first; All the notes shows them in full.
 
 ## [1.3.0] - 2026-12-15

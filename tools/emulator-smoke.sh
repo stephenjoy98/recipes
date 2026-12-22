@@ -146,7 +146,7 @@ tap_fab() {
     read -r fx fy <<< "$(centre_of "Add recipe")"
     if [ -z "${fx:-}" ]; then
         read -r sw sh <<< "$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -n1 | tr x ' ')"
-        fx=$((sw * 3 / 4)); fy=$((sh * 925 / 1000))
+        fx=$((sw * 3 / 4)); fy=$((sh * 842 / 1000))  # above the dock (1.4.0)
         note "Add recipe button not in the UI tree; tapping its usual place"
     fi
     adb shell input tap "$fx" "$fy"
