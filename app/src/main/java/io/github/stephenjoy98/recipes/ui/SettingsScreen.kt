@@ -1,35 +1,35 @@
 package io.github.stephenjoy98.recipes.ui
 
-import io.github.stephenjoy98.recipes.cloud.SyncWorker
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.foundation.layout.ColumnScope
-import io.github.stephenjoy98.common.ui.LocalDockInset
-import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.stephenjoy98.common.haptics.*
+import io.github.stephenjoy98.common.settings.*
+import io.github.stephenjoy98.common.settings.AccountPage
+import io.github.stephenjoy98.common.ui.LocalDockInset
 import io.github.stephenjoy98.recipes.BuildConfig
-import io.github.stephenjoy98.recipes.R
 import io.github.stephenjoy98.recipes.cloud.Account
 import io.github.stephenjoy98.recipes.cloud.FirebaseGate
+import io.github.stephenjoy98.recipes.cloud.SyncWorker
 import io.github.stephenjoy98.recipes.data.Prefs
 import io.github.stephenjoy98.recipes.data.ThemeMode
-import io.github.stephenjoy98.common.settings.*
+import kotlinx.coroutines.launch
 
 /** Settings: a short list of sections, each with a page of its own. app-common's [SettingsTree] decides their order. */
 @Composable
@@ -73,12 +73,12 @@ fun LookScreen(onBack: () -> Unit) = SettingsPage("Look and feel", onBack) {
     SettingsGroup(null) {
         lookTiles(
             ThemeOption.valueOf(theme.name), { Prefs.setTheme(ThemeMode.valueOf(it.name)) },
-            wallpaper, Prefs::setDynamicColor, expressive, Prefs::setExpressive, winter = true,
+            wallpaper, Prefs::setDynamicColor, expressive, Prefs::setExpressive,
         )
     }
 }
 
-/** The account: who's signed in, and all that comes with it. */
+/** The account: who's signed in, and all that comes with it. app-common's page, the same in every app. */
 @Composable
 fun AccountScreen(onBack: () -> Unit, open: (Page) -> Unit) {
     val context = LocalContext.current
@@ -88,11 +88,9 @@ fun AccountScreen(onBack: () -> Unit, open: (Page) -> Unit) {
     // Signed out, here or elsewhere.
     LaunchedEffect(user == null) { if (user == null) onBack() }
     SettingsPage("", onBack) {
-        if (user != null) AccountHeader(user.displayName, user.email, user.photoUrl?.toString())
-        SettingsGroup(null) { section(R.drawable.ic_backup, "Backup", backupStatus(last)) { open(Page.Backup) } }
-        Spacer(Modifier.height(14.dp))
-        SettingsGroup(null) {
-            tile { SettingRow(R.drawable.ic_logout, "Sign out", "Recipes stay on this phone", onClick = { scope.launch { Account.signOut(context) } }) }
-        }
+        if (user != null) AccountPage(
+            true, user.displayName, user.email, user.photoUrl?.toString(), last, onBackup = { open(Page.Backup) },
+            stays = "Recipes stay on this phone", onSignOut = { scope.launch { Account.signOut(context) } },
+        )
     }
 }

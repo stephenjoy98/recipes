@@ -14,7 +14,7 @@ with Firebase.
 - Optional backup to your own Google account (Firebase), including pictures and originals.
 
 - A different vibration for each kind of action (tap, choose, switch on or off, saved, warning, failed, import
-  finished), from app-common's haptics engine; Settings → Look and feel → Vibration turns it off.
+  finished), from app-common's haptics engine; it follows your phone's touch feedback setting.
 - Settings as rounded tiles, light and dark themes, colours from your wallpaper and Material expressive, the same
   look as the owner's other apps.
 - Updates itself from GitHub releases (stable, new features only, or beta); About lists the owner's other apps.

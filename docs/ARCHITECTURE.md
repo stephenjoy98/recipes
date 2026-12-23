@@ -36,7 +36,7 @@ Haptics: app-common's `haptics` package. Buttons use `onClick = tapped { … }` 
 and radio rows; `tapped(Haptic.WARNING)` for what opens Delete, `tapped(Haptic.REJECT)` for Delete and Discard),
 `TipIconButton(…, kind = …)` (favourite: ON/OFF), tick boxes `switched { … }`, outcomes `Haptics.play(…)` (save and
 backup/restore CONFIRM, failures REJECT, an import that finished reading DONE). `SettingRow` and the About parts buzz
-by themselves. Settings → Look and feel has the Vibration switch.
+by themselves. There's no switch: it follows the phone's touch feedback setting.
 
 ## Saving a recipe
 
@@ -86,5 +86,5 @@ The winter theme is app-common's `winter` package: `ProvideSnow` in the theme, `
 ## Settings as a tree
 
 The first page is app-common's `SettingsTree`, which decides the order in every app. All of it is in `ui/SettingsScreen.kt`:
-`SettingsScreen`: the account (app-common's `SignInRow` or `SignedInRow`; `AccountScreen` has Backup and Sign out), Look and
+`SettingsScreen`: the account (app-common's `SignInRow` or `SignedInRow`; `AccountScreen` and `BackupScreen` are its `AccountPage` and `BackupPage`), Look and
 feel (`LookScreen`), Updates, About. A new setting goes on the page it belongs to, or a new `section(…)` with its own `Page` in `MainActivity`; never as a tile on the first page.
