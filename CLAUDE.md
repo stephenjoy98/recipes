@@ -28,7 +28,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 
 - Every app ships README (features, privacy, install, build), docs/ARCHITECTURE.md, CONTRIBUTING.md, NOTICE,
   THIRD_PARTY_NOTICES.md and KDoc on public code; keep them true with every release (added here in 1.1.0).
-- Version only in `gradle.properties` → `appVersion` (currently **1.5.0**); versionCode = MAJOR*10000 + MINOR*100 +
+- Version only in `gradle.properties` → `appVersion` (currently **1.6.0**); versionCode = MAJOR*10000 + MINOR*100 +
   PATCH; the build fails without a `## [x.y.z]` CHANGELOG entry. Keep README, THIRD_PARTY_NOTICES and About `FEATURES`
   in sync. Before/after pictures of visible changes in `docs/screenshots/<x.y.z>/`.
 
@@ -124,7 +124,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 - **Haptics** (user, 2026-12-15: "different type of actions must have different haptic feel"): app-common's engine,
   `tapped { }` / `tapped(Haptic.X) { }` / `switched { }` on every control, `Haptics.play(Haptic.X)` for outcomes
   (CONFIRM saved/backed up, REJECT failed/deleted, WARNING before a destructive question, DONE import read); never
-  wrap `SettingRow`/About parts (they buzz already); Settings → Feel → `vibrationTile()`.
+  wrap `SettingRow`/About parts (they buzz already).
 
 ## M3 Expressive (user, 2026-12-15: "All UI, UX and animations follow M3 Expressive", in every app)
 
@@ -142,3 +142,6 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 - **1.5.0, the settings tree (user, 2026-12-23: "Build the settings tree as you suggested, have the same sequence, settings
   names and icons")**: app-common's `SettingsTree`, mockups there in `docs/design/settings-tree-1.png` and `-2.png`. New
   settings go inside a section's page, never on the first one.
+- **1.6.0 (user, 2026-12-23)**: no Vibration switch in Look and feel any more ("Remove the vibration buttons"); the buzzing stays and
+  follows the phone's touch feedback. The account's page and Backup are app-common's `AccountPage` and `BackupPage`
+  (`settings/BackupParts.kt`), mockup there in `docs/design/account-and-backup.png`: change their look there, for every app.
