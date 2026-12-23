@@ -14,12 +14,14 @@ with Firebase.
 - Optional backup to your own Google account (Firebase), including pictures and originals.
 
 - A different vibration for each kind of action (tap, choose, switch on or off, saved, warning, failed, import
-  finished), from app-common's haptics engine; Settings → Feel → Vibration turns it off.
+  finished), from app-common's haptics engine; Settings → Look and feel → Vibration turns it off.
 - Settings as rounded tiles, light and dark themes, colours from your wallpaper and Material expressive, the same
   look as the owner's other apps.
 - Updates itself from GitHub releases (stable, new features only, or beta); About lists the owner's other apps.
+- **Settings**: one short page of sections, each with a page of its own, in the same order in all my apps: your account
+  (backup, sign out), Look and feel, Updates, About.
 - **Dock**: a floating dock at the bottom, the same in all my apps: Recipes · Settings.
-- **Winter**: from December to February snow falls over the pages and settles on the cards (Settings → Look →
+- **Winter**: from December to February snow falls over the pages and settles on the cards (Settings → Look and feel →
   Winter turns it off or on).
 
 ## Privacy

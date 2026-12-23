@@ -36,7 +36,7 @@ Haptics: app-common's `haptics` package. Buttons use `onClick = tapped { … }` 
 and radio rows; `tapped(Haptic.WARNING)` for what opens Delete, `tapped(Haptic.REJECT)` for Delete and Discard),
 `TipIconButton(…, kind = …)` (favourite: ON/OFF), tick boxes `switched { … }`, outcomes `Haptics.play(…)` (save and
 backup/restore CONFIRM, failures REJECT, an import that finished reading DONE). `SettingRow` and the About parts buzz
-by themselves. Settings → Feel holds `vibrationTile()`.
+by themselves. Settings → Look and feel has the Vibration switch.
 
 ## Saving a recipe
 
@@ -81,4 +81,10 @@ The first page and Settings share app-common's `AppDock` (home tab on the left, 
 app), drawn by `MainActivity` over the page stack; pages leave `LocalDockInset` free at the bottom. What's new after
 an update is app-common's short `WhatsNewSheet`, reading the bundled CHANGELOG.md with app-common's `Changelog`.
 The winter theme is app-common's `winter` package: `ProvideSnow` in the theme, `Snowfall()` over the app and
-`winterTile()` in Settings → Look.
+`winterTile()` in Settings → Look and feel.
+
+## Settings as a tree
+
+The first page is app-common's `SettingsTree`, which decides the order in every app. All of it is in `ui/SettingsScreen.kt`:
+`SettingsScreen`: the account (app-common's `SignInRow` or `SignedInRow`; `AccountScreen` has Backup and Sign out), Look and
+feel (`LookScreen`), Updates, About. A new setting goes on the page it belongs to, or a new `section(…)` with its own `Page` in `MainActivity`; never as a tile on the first page.

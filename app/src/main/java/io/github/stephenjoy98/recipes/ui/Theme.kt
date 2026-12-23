@@ -12,7 +12,7 @@ import io.github.stephenjoy98.recipes.data.ThemeMode
 // The theme itself (colours, type, shapes, motion) lives in app-common's AppTheme, shared by every app by
 // @stephenjoy98; this file only feeds it Recipes's own settings.
 
-/** Whether Recipes is dark right now: Settings › Appearance › Theme, with System following the phone. */
+/** Whether Recipes is dark right now: Settings › Look and feel › Theme, with System following the phone. */
 @Composable
 fun isDarkTheme(): Boolean {
     val theme by Prefs.theme.collectAsStateWithLifecycle()

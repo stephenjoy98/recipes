@@ -80,6 +80,8 @@ sealed interface Page {
     data class Original(val id: String) : Page
     data object Settings : Page
     data object Backup : Page
+    data object Look : Page
+    data object Account : Page
     data object About : Page
     data object Changelog : Page
     data object Features : Page
@@ -91,6 +93,8 @@ sealed interface Page {
         Edit -> "edit"
         Settings -> "settings"
         Backup -> "backup"
+        Look -> "look"
+        Account -> "account"
         About -> "about"
         Changelog -> "changelog"
         Features -> "features"
@@ -104,6 +108,8 @@ sealed interface Page {
             key == "edit" -> if (Drafts.current.value != null) Edit else null
             key == "settings" -> Settings
             key == "backup" -> Backup
+            key == "look" -> Look
+            key == "account" -> Account
             key == "about" -> About
             key == "changelog" -> Changelog
             key == "features" -> Features
@@ -359,6 +365,8 @@ private fun App(requested: String?, shared: ImportRequest?, onHandled: () -> Uni
                             is Page.Original -> OriginalScreen(page.id, { if (stack.lastOrNull() == page) pop() })
                             Page.Settings -> SettingsScreen(::pop, ::open)
                             Page.Backup -> BackupScreen(::pop)
+                            Page.Look -> LookScreen(::pop)
+                            Page.Account -> AccountScreen(::pop, ::open)
                             Page.About -> AboutScreen(::pop, ::open)
                             Page.Changelog -> ChangelogScreen(::pop)
                             Page.Features -> FeaturesScreen(::pop)

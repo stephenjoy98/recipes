@@ -243,21 +243,26 @@ back 1
 front
 tap desc "Menu"
 shot 16-menu 1
-back 1
+tap text "Backup"
+shot 21-backup 3
+back
 # Settings is in the dock (1.4.0), on the right.
 tap desc "Settings"
 shot 17-settings 2
+tap text "Look and feel"
+shot 17b-look 2
 tap text "Light"
-shot 18-settings-light 2
+shot 18-look-light 2
+back
+shot 18b-settings-light 2
 back
 shot 19-library-light 3
 tap text "Lemon garlic pasta"
 shot 20-recipe-light 3
 back
 tap desc "Settings"
+tap text "Look and feel"
 tap text "Dark"
-tap text "Backup"
-shot 21-backup 3
 back
 tap_scrolling text "Updates"
 shot 22-updates 4
@@ -284,6 +289,7 @@ adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
 sleep 3
 shot 90-home-dock 2
 tap desc "Settings"
+tap text "Look and feel"
 tap_scrolling text "Winter"
 shot 91-winter-switched 2
 tap_scrolling text "Winter"
