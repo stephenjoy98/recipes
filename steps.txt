@@ -1,0 +1,108 @@
+
+===== app =====
+Cookbook Recipes 1.6.0 on 14 (API 34)
+Performing Streamed Install
+Success
+Starting: Intent { cmp=io.github.stephenjoy98.recipes/.ui.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.stephenjoy98.recipes/.ui.MainActivity
+TotalTime: 5964
+WaitTime: 5974
+Complete
+Starting: Intent { act=android.intent.action.SEND typ=text/plain cmp=io.github.stephenjoy98.recipes/.ui.MainActivity (has extras) }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: io.github.stephenjoy98.recipes/.ui.MainActivity
+TotalTime: 0
+WaitTime: 96
+Complete
+tapped text "Save" at 931 213
+tapped desc "Menu" at 975 212
+screenshot 16-menu
+tapped text "Backup" at 936 359
+screenshot 21-backup
+tapped desc "Settings" at 655 2221
+screenshot 17-settings
+tapped text "Look and feel" at 310 825
+screenshot 17b-look
+tapped text "Light" at 228 730
+screenshot 18-look-light
+screenshot 18b-settings-light
+screenshot 19-library-light
+tapped text "Lemon garlic pasta" at 275 1226
+screenshot 20-recipe-light
+tapped desc "Settings" at 655 2221
+tapped text "Look and feel" at 310 825
+tapped text "Dark" at 541 730
+tapped text "Updates" at 260 1063
+screenshot 22-updates
+tapped text "About Cookbook Recipes" at 425 1330
+screenshot 23-about
+tapped See all at 508 1967
+screenshot 24-about-features
+tapped text "Changelog" at 305 2331
+screenshot 25-changelog
+screenshot 26-about-bottom
+screenshot 27-home-again
+screenshot 90-home-dock
+tapped desc "Settings" at 655 2221
+tapped text "Look and feel" at 310 825
+tapped text "Winter" at 242 1125
+screenshot 91-winter-switched
+tapped text "Winter" at 242 1125
+screenshot 92-winter-back
+screenshot 93-whats-new-short
+tapped text "All the notes" at 294 2211
+screenshot 94-whats-new-all
+tapped text "Got it" at 786 2211
+screenshot 95-after-whats-new
+No crashes
+
+===== recipe =====
+Cookbook Recipes 1.6.0 on 14 (API 34)
+Performing Streamed Install
+Success
+Starting: Intent { cmp=io.github.stephenjoy98.recipes/.ui.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.stephenjoy98.recipes/.ui.MainActivity
+TotalTime: 6392
+WaitTime: 6394
+Complete
+screenshot 01-library-empty
+Starting: Intent { act=android.intent.action.SEND typ=text/plain cmp=io.github.stephenjoy98.recipes/.ui.MainActivity (has extras) }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: io.github.stephenjoy98.recipes/.ui.MainActivity
+TotalTime: 0
+WaitTime: 46
+Complete
+screenshot 02-review-shared-text
+screenshot 03-review-lists
+tapped text "Save" at 931 213
+screenshot 04-recipe-page
+tapped desc "More servings" at 964 884
+tapped desc "More servings" at 964 884
+screenshot 05-recipe-more-servings
+tapped text "400 g spaghetti" at 331 1031
+screenshot 06-ingredient-ticked
+tapped text "Steps · 3" at 784 726
+screenshot 07-steps
+tapped desc "More" at 996 202
+screenshot 09-recipe-menu
+screenshot 10-library-one
+Add recipe button not in the UI tree; tapping its usual place
+tapped Add recipe at 810 2020
+screenshot 11-add-sheet
+tapped text "Paste a link" at 292 1196
+screenshot 12-paste-link
+tapped text "Type it in" at 267 1960
+screenshot 13-blank-recipe
+tapped text "Discard" at 877 1296
+screenshot 14-library-after-discard
+tapped text "Search recipes, ingredients, authors" at 526 540
+screenshot 15-search
+No crashes
