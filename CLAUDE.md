@@ -67,6 +67,14 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   `BackupScreen`, `SettingsScreen`, plus the shared `AboutScreen`, `UpdatesScreen`, `Theme`, `Common` from Mycopi.
 - `apps/`, `update/`, `data/Changelog.kt`: copied from Mycopi (apps list, self-updater, bundled CHANGELOG.md).
 - Tests: `app/src/test/.../ParsersTest.kt` (JSON-LD, page text, OCR text, quantities, entities).
+- **Fast CI and progress in chat (user, 2026-12-24: "Apply the same CI setup to all other apps and all chats in the
+  future")**: the workflow follows app-common's `docs/CI.md`: `build` (debug only on branches, release too on main) ‖
+  `unit-tests` ‖ the emulator smoke test as a matrix of suites (recipe, app; `tools/emulator-smoke.sh <apk> <version>
+  <out> <suite>`, `all` runs every one) on a cached emulator snapshot → `screenshots` merges them onto ci-screenshots
+  (steps.txt has a section per suite); `publish` on main after build + unit-tests. Docs-only pushes skip the emulator,
+  a newer push cancels an older branch run, gradle.properties turns on the build and configuration caches. New taps go
+  in the suite they belong to. Every progress update in chat starts with `▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱ 57% · about 4 min left`
+  (CI: `python3 -I app-common/tools/ci_progress.py <owner/repo> <branch>`).
 - CI: `.github/workflows/android.yml` (Mycopi's, plus "Add Firebase config"); `tools/emulator-smoke.sh` shares a
   text recipe, saves it and taps through every page.
 

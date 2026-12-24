@@ -4,12 +4,16 @@
 # through the Add sheet, Settings (light theme), Backup, Updates, About and Changelog, and saves a screenshot of
 # each, a screen recording, the UI tree where a tap missed, and the logs. Exits non-zero only if the app crashed.
 #
-#   tools/emulator-smoke.sh <debug.apk> <version> [output dir]
+#   tools/emulator-smoke.sh <debug.apk> <version> [output dir] [suite]
+#
+# suite = recipe, app or all (default). CI runs the suites at the same time, each on its own
+# emulator (app-common docs/CI.md); screenshot names don't overlap, so they can share one folder.
 set -uo pipefail
 
 APK=$1
 VERSION=$2
 OUT=${3:-emulator-output}
+SUITE=${4:-all}
 PKG=io.github.stephenjoy98.recipes
 mkdir -p "$OUT"
 NOTES="$OUT/steps.txt"
@@ -17,8 +21,10 @@ NOTES="$OUT/steps.txt"
 
 note() { echo "$*" | tee -a "$NOTES"; }
 
+# Waits (default 2 s, or $2) for the screen to settle, then saves a screenshot. Taps already wait for what
+# they tap, so this pause only covers the animation into the new screen.
 shot() {
-    sleep "${2:-3}"
+    sleep "${2:-2}"
     adb exec-out screencap -p > "$OUT/$1.png" && note "screenshot $1"
 }
 
@@ -48,12 +54,16 @@ for m in re.finditer(r'text=\"(Wait|Close app|OK)\"[^>]*bounds=\"\[(\d+),(\d+)\]
 # A slow emulator can still be drawing (or showing the launcher) at the first look, so it looks again for ~15 s.
 tap() {
     local mode=$1 label=$2 xy="" try
-    for try in 1 2 3 4 5 6; do
-    dismiss_system_dialogs
+    # One UI dump per look (each takes about a second): the same tree is checked for a "not responding" dialog.
+    for try in 1 2 3 4 5 6 7 8 9 10; do
     # A failed dump would leave the previous tree behind; start from none.
     adb shell rm -f /sdcard/ui.xml
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    if grep -q "isn't responding\\|keeps stopping" "$OUT/.ui.xml" 2> /dev/null; then
+        dismiss_system_dialogs
+        continue
+    fi
     xy=$(python3 -I - "$OUT/.ui.xml" "$mode" "$label" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
 path, mode, label = sys.argv[1:4]
@@ -70,7 +80,7 @@ for node in root.iter("node"):
 PY
 )
     [ -n "$xy" ] && break
-    sleep 2
+    sleep 1
     done
     if [ -n "$xy" ]; then
         # shellcheck disable=SC2086
@@ -84,7 +94,7 @@ PY
     fi
 }
 
-back() { adb shell input keyevent KEYCODE_BACK; sleep "${1:-2}"; }
+back() { adb shell input keyevent KEYCODE_BACK; sleep "${1:-1}"; }
 
 # Prints "x y" for the centre of the first element whose text is exactly $1 (nothing if there's none).
 centre_of() {
@@ -175,133 +185,172 @@ for _ in $(seq 1 20); do
     adb shell cat /sdcard/ui.xml | grep -q 'text="Recipes"' && break
     sleep 3
 done
-shot 01-library-empty 4
 
-# Share a recipe as text, the way another app would.
-RECIPE="Lemon garlic pasta
-Serves 2
+# Suite recipe: share a recipe as text, review, save, the recipe page, the Add sheet, a typed recipe, search.
+suite_recipe() {
+    shot 01-library-empty 4
 
-Ingredients
-200 g spaghetti
-2 cloves garlic, sliced
-3 tbsp olive oil
-1 lemon, zest and juice
-1/2 cup grated parmesan
+    # Share a recipe as text, the way another app would.
+    RECIPE="Lemon garlic pasta
+    Serves 2
 
-Method
-1. Cook the spaghetti in salted water until al dente.
-2. Warm the oil and garlic gently until fragrant.
-3. Toss the pasta with the garlic oil, lemon and parmesan. Serve."
-printf '%s' "$RECIPE" > "$OUT/.recipe.txt"
-adb push "$OUT/.recipe.txt" /data/local/tmp/recipe.txt > /dev/null
-adb shell "am start -W -a android.intent.action.SEND -t text/plain -n $PKG/.ui.MainActivity --es android.intent.extra.TEXT \"\$(cat /data/local/tmp/recipe.txt)\"" | tee -a "$NOTES"
-shot 02-review-shared-text 5
-adb shell input swipe 540 1700 540 700 300
-shot 03-review-lists 2
-tap text "Save"
-shot 04-recipe-page 4
-tap desc "More servings"
-tap desc "More servings"
-shot 05-recipe-more-servings 2
-tap text "400 g spaghetti"
-shot 06-ingredient-ticked 1
-tap text "Steps · 3"
-shot 07-steps 2
-# Shared text keeps no original, so there is no Original card to open here.
-tap desc "More"
-shot 09-recipe-menu 2
-back 1
-back
-shot 10-library-one 3
+    Ingredients
+    200 g spaghetti
+    2 cloves garlic, sliced
+    3 tbsp olive oil
+    1 lemon, zest and juice
+    1/2 cup grated parmesan
 
-# The Add sheet, then a typed recipe.
-front
-tap_fab
-shot 11-add-sheet 2
-tap text "Paste a link"
-shot 12-paste-link 2
-back
-front
-# Back closes the Paste a link dialog; the Add sheet may still be open under it.
-adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-adb shell cat /sdcard/ui.xml | grep -q 'text="Type it in"' || tap_fab
-tap text "Type it in"
-shot 13-blank-recipe 3
-back
-tap text "Discard"
-shot 14-library-after-discard 2
+    Method
+    1. Cook the spaghetti in salted water until al dente.
+    2. Warm the oil and garlic gently until fragrant.
+    3. Toss the pasta with the garlic oil, lemon and parmesan. Serve."
+    printf '%s' "$RECIPE" > "$OUT/.recipe.txt"
+    adb push "$OUT/.recipe.txt" /data/local/tmp/recipe.txt > /dev/null
+    adb shell "am start -W -a android.intent.action.SEND -t text/plain -n $PKG/.ui.MainActivity --es android.intent.extra.TEXT \"\$(cat /data/local/tmp/recipe.txt)\"" | tee -a "$NOTES"
+    shot 02-review-shared-text 5
+    adb shell input swipe 540 1700 540 700 300
+    shot 03-review-lists 2
+    tap text "Save"
+    shot 04-recipe-page 4
+    tap desc "More servings"
+    tap desc "More servings"
+    shot 05-recipe-more-servings 2
+    tap text "400 g spaghetti"
+    shot 06-ingredient-ticked 1
+    tap text "Steps · 3"
+    shot 07-steps 2
+    # Shared text keeps no original, so there is no Original card to open here.
+    tap desc "More"
+    shot 09-recipe-menu 2
+    back 1
+    back
+    shot 10-library-one 3
 
-# Search.
-front
-tap text "Search recipes, ingredients, authors"
-adb shell input text "garlic"
-shot 15-search 2
-back 1
-back 1
+    # The Add sheet, then a typed recipe.
+    front
+    tap_fab
+    shot 11-add-sheet 2
+    tap text "Paste a link"
+    shot 12-paste-link 2
+    back
+    front
+    # Back closes the Paste a link dialog; the Add sheet may still be open under it.
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | grep -q 'text="Type it in"' || tap_fab
+    tap text "Type it in"
+    shot 13-blank-recipe 3
+    back
+    tap text "Discard"
+    shot 14-library-after-discard 2
 
-# Menu: Settings (light theme), Backup, About.
-front
-tap desc "Menu"
-shot 16-menu 1
-tap text "Backup"
-shot 21-backup 3
-back
-# Settings is in the dock (1.4.0), on the right.
-tap desc "Settings"
-shot 17-settings 2
-tap text "Look and feel"
-shot 17b-look 2
-tap text "Light"
-shot 18-look-light 2
-back
-shot 18b-settings-light 2
-back
-shot 19-library-light 3
-tap text "Lemon garlic pasta"
-shot 20-recipe-light 3
-back
-tap desc "Settings"
-tap text "Look and feel"
-tap text "Dark"
-back
-tap_scrolling text "Updates"
-shot 22-updates 4
-back
-tap_scrolling text "About Cookbook Recipes"
-shot 23-about 3
-xy=$(centre_match prefix "See all")
-if [ -n "$xy" ]; then adb shell input tap $xy; note "tapped See all at $xy"; else note "MISSING \"See all\" features row"; fi
-shot 24-about-features 2
-back
-tap_scrolling text "Changelog"
-shot 25-changelog 3
-back
-for i in 1 2 3 4 5; do adb shell input swipe 540 1800 540 400 300; done
-shot 26-about-bottom 2
-back
-back
-shot 27-home-again 3
+    # Search.
+    front
+    tap text "Search recipes, ingredients, authors"
+    adb shell input text "garlic"
+    shot 15-search 2
+    back 1
+    back 1
+}
 
-# 1.x (2026-12-22): the winter switch, then What's new after an update (short, then all the notes). Pretends the
-# last version seen was 1.0.0 and opens the app again.
-adb shell am force-stop "$PKG"; sleep 1
-adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
-sleep 3
-shot 90-home-dock 2
-tap desc "Settings"
-tap text "Look and feel"
-tap_scrolling text "Winter"
-shot 91-winter-switched 2
-tap_scrolling text "Winter"
-shot 92-winter-back 2
-adb shell am force-stop "$PKG"; sleep 1
-adb shell "run-as $PKG sed -i 's|name=\"last_seen_version\">[^<]*<|name=\"last_seen_version\">1.0.0<|' shared_prefs/recipes.xml"
-adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
-shot 93-whats-new-short 6
-tap text "All the notes"
-shot 94-whats-new-all 3
-tap text "Got it"
-shot 95-after-whats-new 2
+# Suite app: Backup, Settings, light and dark, a recipe in light, Updates, About, Changelog, winter, What's new.
+suite_app() {
+    # Share a recipe as text, the way another app would.
+    RECIPE="Lemon garlic pasta
+    Serves 2
+
+    Ingredients
+    200 g spaghetti
+    2 cloves garlic, sliced
+    3 tbsp olive oil
+    1 lemon, zest and juice
+    1/2 cup grated parmesan
+
+    Method
+    1. Cook the spaghetti in salted water until al dente.
+    2. Warm the oil and garlic gently until fragrant.
+    3. Toss the pasta with the garlic oil, lemon and parmesan. Serve."
+    printf '%s' "$RECIPE" > "$OUT/.recipe.txt"
+    adb push "$OUT/.recipe.txt" /data/local/tmp/recipe.txt > /dev/null
+    adb shell "am start -W -a android.intent.action.SEND -t text/plain -n $PKG/.ui.MainActivity --es android.intent.extra.TEXT \"\$(cat /data/local/tmp/recipe.txt)\"" | tee -a "$NOTES"
+
+    # This suite saves the same shared recipe first, without its screenshots, so the light theme has a recipe to show.
+    sleep 5
+    tap text "Save"
+
+    back
+    sleep 1
+    # Menu: Settings (light theme), Backup, About.
+    front
+    tap desc "Menu"
+    shot 16-menu 1
+    tap text "Backup"
+    shot 21-backup 3
+    back
+    # Settings is in the dock (1.4.0), on the right.
+    tap desc "Settings"
+    shot 17-settings 2
+    tap text "Look and feel"
+    shot 17b-look 2
+    tap text "Light"
+    shot 18-look-light 2
+    back
+    shot 18b-settings-light 2
+    back
+    shot 19-library-light 3
+    tap text "Lemon garlic pasta"
+    shot 20-recipe-light 3
+    back
+    tap desc "Settings"
+    tap text "Look and feel"
+    tap text "Dark"
+    back
+    tap_scrolling text "Updates"
+    shot 22-updates 4
+    back
+    tap_scrolling text "About Cookbook Recipes"
+    shot 23-about 3
+    xy=$(centre_match prefix "See all")
+    if [ -n "$xy" ]; then adb shell input tap $xy; note "tapped See all at $xy"; else note "MISSING \"See all\" features row"; fi
+    shot 24-about-features 2
+    back
+    tap_scrolling text "Changelog"
+    shot 25-changelog 3
+    back
+    for i in 1 2 3 4 5; do adb shell input swipe 540 1800 540 400 300; done
+    shot 26-about-bottom 2
+    back
+    back
+    shot 27-home-again 3
+
+    # 1.x (2026-12-22): the winter switch, then What's new after an update (short, then all the notes). Pretends the
+    # last version seen was 1.0.0 and opens the app again.
+    adb shell am force-stop "$PKG"; sleep 1
+    adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+    sleep 3
+    shot 90-home-dock 2
+    tap desc "Settings"
+    tap text "Look and feel"
+    tap_scrolling text "Winter"
+    shot 91-winter-switched 2
+    tap_scrolling text "Winter"
+    shot 92-winter-back 2
+    adb shell am force-stop "$PKG"; sleep 1
+    adb shell "run-as $PKG sed -i 's|name=\"last_seen_version\">[^<]*<|name=\"last_seen_version\">1.0.0<|' shared_prefs/recipes.xml"
+    adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+    shot 93-whats-new-short 6
+    tap text "All the notes"
+    shot 94-whats-new-all 3
+    tap text "Got it"
+    shot 95-after-whats-new 2
+}
+
+case "$SUITE" in
+    recipe) suite_recipe ;;
+    app) suite_app ;;
+    all) suite_recipe; suite_app ;;
+    *) note "Unknown suite: $SUITE"; exit 2 ;;
+esac
 
 kill "$REC" 2> /dev/null
 sleep 3
