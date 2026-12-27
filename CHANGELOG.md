@@ -4,6 +4,13 @@ Everything that changes in Cookbook Recipes, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.6.1] - 2026-12-27
+
+### Fixed
+
+- **App icons in About are up to date**: when one of my apps gets a new icon, the list shows it the next time you open About. It
+  could take a week.
+
 ## [1.6.0] - 2026-12-23
 
 ### Changed
