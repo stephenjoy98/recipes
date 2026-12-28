@@ -346,16 +346,16 @@ private fun App(requested: String?, shared: ImportRequest?, onHandled: () -> Uni
             previous = stack.getOrNull(stack.size - 2),
             canGoBack = stack.isNotEmpty() && reading == null,
             backwards = popping,
-            onBack = ::pop,
+            onBack = { pop() },
         ) { page ->
             Box(Modifier.fillMaxSize()) {
                 Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
                     saved.SaveableStateProvider(page?.key() ?: "library") {
                         when (page) {
-                            null -> LibraryScreen(::open, ::import, onNew = { Drafts.current.value = Importer.blank(); open(Page.Edit) })
+                            null -> LibraryScreen({ open(it) }, { import(it) }, onNew = { Drafts.current.value = Importer.blank(); open(Page.Edit) })
                             // A page that's animating out may still call back (its recipe or draft just went away):
                             // it only closes itself while it's still on top.
-                            is Page.Recipe -> RecipeScreen(page.id, { if (stack.lastOrNull() == page) pop() }, ::open)
+                            is Page.Recipe -> RecipeScreen(page.id, { if (stack.lastOrNull() == page) pop() }, { open(it) })
                             Page.Edit -> EditScreen(onClose = { if (stack.lastOrNull() == Page.Edit) pop() }, onSaved = { id ->
                                 SyncWorker.runNow(context, changed = true)
                                 // A new recipe opens; an edited one goes back to its page.
@@ -363,14 +363,14 @@ private fun App(requested: String?, shared: ImportRequest?, onHandled: () -> Uni
                                 Drafts.current.value = null
                             })
                             is Page.Original -> OriginalScreen(page.id, { if (stack.lastOrNull() == page) pop() })
-                            Page.Settings -> SettingsScreen(::pop, ::open)
-                            Page.Backup -> BackupScreen(::pop)
-                            Page.Look -> LookScreen(::pop)
-                            Page.Account -> AccountScreen(::pop, ::open)
-                            Page.About -> AboutScreen(::pop, ::open)
-                            Page.Changelog -> ChangelogScreen(::pop)
-                            Page.Features -> FeaturesScreen(::pop)
-                            Page.Updates -> UpdatesScreen(::pop)
+                            Page.Settings -> SettingsScreen({ pop() }, { open(it) })
+                            Page.Backup -> BackupScreen({ pop() })
+                            Page.Look -> LookScreen({ pop() })
+                            Page.Account -> AccountScreen({ pop() }, { open(it) })
+                            Page.About -> AboutScreen({ pop() }, { open(it) })
+                            Page.Changelog -> ChangelogScreen({ pop() })
+                            Page.Features -> FeaturesScreen({ pop() })
+                            Page.Updates -> UpdatesScreen({ pop() })
                         }
                     }
                 }

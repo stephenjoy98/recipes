@@ -6,6 +6,7 @@ import io.github.stephenjoy98.common.ui.DOCK_GAP
 import io.github.stephenjoy98.common.ui.DOCK_HEIGHT
 import io.github.stephenjoy98.common.ui.LocalDockInset
 import io.github.stephenjoy98.common.haptics.*
+import io.github.stephenjoy98.common.winter.snowCap
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
@@ -214,7 +215,11 @@ private fun ProfileButton(open: (Page) -> Unit) {
 
 @Composable
 private fun RecipeCard(r: Recipe, onClick: () -> Unit) {
-    Surface(onClick = tapped(onClick = onClick), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    // Winter: snow settles on each card's top edge (app-common; outside the card's clip, a drift of its own per recipe).
+    Surface(
+        onClick = tapped { onClick() }, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.snowCap(16.dp, seed = r.id.hashCode()),
+    ) {
         Column {
             Box {
                 RecipeImage(r.cover?.let { RecipeStore.file(r, it) }, Modifier.fillMaxWidth().aspectRatio(4f / 3f), targetPx = 400)
@@ -297,7 +302,7 @@ private fun AddSheet(onDismiss: () -> Unit, import: (ImportRequest) -> Unit, onN
 
 @Composable
 private fun AddRow(@DrawableRes icon: Int, title: String, subtitle: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = tapped(onClick = onClick)).padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = tapped { onClick() }).padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         MaterialIcon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.padding(start = 20.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
@@ -321,7 +326,7 @@ private fun LinkDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
         onDismiss = onDismiss,
         title = "Paste a link",
         confirm = { TextButton(enabled = url != null, onClick = tapped { url?.let(onAdd) }) { Text("Add") } },
-        dismiss = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") } },
+        dismiss = { TextButton(onClick = tapped { onDismiss() }) { Text("Cancel") } },
         text = {
             Column {
                 AppTextField(

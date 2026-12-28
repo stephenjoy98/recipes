@@ -154,7 +154,7 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
                             Text(line.trimEnd(':'), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
                         } else {
                             Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = tapped { ticked = if (on) ticked - i else ticked + i }),
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = tapped(if (on) Haptic.OFF else Haptic.ON) { ticked = if (on) ticked - i else ticked + i }),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Checkbox(on, onCheckedChange = switched { ticked = if (on) ticked - i else ticked + i })
@@ -178,7 +178,7 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
                             n++
                             val on = i in done
                             Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = tapped { done = if (on) done - i else done + i })
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = tapped(if (on) Haptic.OFF else Haptic.ON) { done = if (on) done - i else done + i })
                                     .padding(vertical = 10.dp),
                             ) {
                                 StepNumber(n)
@@ -285,6 +285,13 @@ private fun Hero(recipe: Recipe) {
     Box(Modifier.fillMaxWidth().height(if (pics.isEmpty()) 140.dp else 320.dp)) {
         if (pics.isNotEmpty()) {
             val pager = rememberPagerState { pics.size }
+            // A tick each time another picture is swiped to (SELECT), not for the first one.
+            val view = androidx.compose.ui.platform.LocalView.current
+            val shown = remember { intArrayOf(-1) }
+            LaunchedEffect(pager.settledPage) {
+                if (shown[0] >= 0 && pager.settledPage != shown[0]) Haptics.play(view.context, Haptic.SELECT)
+                shown[0] = pager.settledPage
+            }
             HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
                 RecipeImage(RecipeStore.file(recipe, pics[page]), Modifier.fillMaxSize(), targetPx = 1080)
             }

@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.changelog.UpdateNotes
 import io.github.stephenjoy98.common.haptics.*
 import android.content.Intent
 import android.net.Uri
@@ -101,8 +102,24 @@ fun updateStatus(): String {
 }
 
 /** A release's notes for the screen: headings without their "###", the build marker left out. */
-internal fun notesText(r: Updater.Release): String =
-    r.notes.lines().filterNot { it.startsWith("<!--") }.joinToString("\n") { it.removePrefix("### ").removePrefix("## ") }.trim()
+/** A release's notes as markdown for app-common's [UpdateNotes], without the build marker comments. */
+internal fun notesMarkdown(r: Updater.Release): String =
+    r.notes.lines().filterNot { it.startsWith("<!--") }.joinToString("\n").trim()
+
+/**
+ * READY once, when an update that downloaded by itself becomes ready while this is on screen (not when it was ready
+ * already as the page opened).
+ */
+@Composable
+private fun ReadyHaptic(state: Updater.State) {
+    val context = LocalContext.current
+    val wasReady = remember { booleanArrayOf(state is Updater.State.Ready) }
+    LaunchedEffect(state is Updater.State.Ready) {
+        val ready = state is Updater.State.Ready
+        if (ready && !wasReady[0]) Haptics.play(context, Haptic.READY)
+        wasReady[0] = ready
+    }
+}
 
 /**
  * Settings › Updates: this version, whether a newer one is out on GitHub and a button to get it (with its notes
@@ -125,6 +142,7 @@ fun UpdatesScreen(onBack: () -> Unit) {
     val canInstall = remember(resumes) { context.packageManager.canRequestPackageInstalls() }
     LaunchedEffect(Unit) { if (Updater.state.value == Updater.State.Idle) Updater.check(context) }
     val release = state.release
+    ReadyHaptic(state)
 
     PageScaffold("Updates", onBack) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
@@ -146,16 +164,13 @@ fun UpdatesScreen(onBack: () -> Unit) {
                     (state as? Updater.State.Downloading)?.let {
                         Spacer(Modifier.height(8.dp))
                         LinearProgressIndicator(progress = { it.fraction }, modifier = Modifier.fillMaxWidth())
+                        ProgressHaptics(it.fraction)
                     }
                     if (release != null && release.notes.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
                         Text("What's new in ${release.label}", style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            notesText(release),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState()),
-                        )
+                        Spacer(Modifier.height(8.dp))
+                        UpdateNotes(notesMarkdown(release), maxHeight = 220.dp)
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -247,7 +262,7 @@ fun UpdatesScreen(onBack: () -> Unit) {
 }
 
 /**
- * Offers a newer version with its notes in a sheet that slides up on the contacts list ([onHome]) once per app
+ * Offers a newer version with its notes in a sheet that slides up on the recipes library ([onHome]) once per app
  * session. Nothing is downloaded until you tap "Update now"; Later slides it away until the app is next opened.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -267,6 +282,8 @@ fun UpdateSheet(onHome: Boolean) {
         if (offered != null && onHome && !UpdatePrompt.offeredThisSession) {
             UpdatePrompt.offeredThisSession = true
             open = true
+            // An update that downloaded by itself is ready: its prompt appears.
+            if (state is Updater.State.Ready) Haptics.play(context, Haptic.READY)
         }
     }
     if (!open) return
@@ -298,6 +315,7 @@ fun UpdateSheet(onHome: Boolean) {
                     Text("Downloading… ${(s.fraction * 100).toInt()}%", style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(8.dp))
                     LinearProgressIndicator(progress = { s.fraction }, modifier = Modifier.fillMaxWidth())
+                    ProgressHaptics(s.fraction)
                     Spacer(Modifier.height(12.dp))
                 }
                 is Updater.State.Installing -> {
@@ -311,11 +329,11 @@ fun UpdateSheet(onHome: Boolean) {
                 else -> Unit
             }
             Text("What's new", style = MaterialTheme.typography.titleSmall)
-            Text(notesText(release), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()))
+            Spacer(Modifier.height(8.dp))
+            UpdateNotes(notesMarkdown(release), maxHeight = 320.dp)
             Spacer(Modifier.height(20.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = tapped(onClick = close), modifier = Modifier.weight(1f).height(48.dp)) { Text(if (updating) "Hide" else "Later") }
+                OutlinedButton(onClick = tapped { close() }, modifier = Modifier.weight(1f).height(48.dp)) { Text(if (updating) "Hide" else "Later") }
                 val busy = state is Updater.State.Downloading || state is Updater.State.Installing
                 Button(
                     enabled = !busy,

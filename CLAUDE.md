@@ -29,7 +29,7 @@ README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where not
 
 - Every app ships README (features, privacy, install, build), docs/ARCHITECTURE.md, CONTRIBUTING.md, NOTICE,
   THIRD_PARTY_NOTICES.md and KDoc on public code; keep them true with every release (added here in 1.1.0).
-- Version only in `gradle.properties` → `appVersion` (currently **1.6.2**); versionCode = MAJOR*10000 + MINOR*100 +
+- Version only in `gradle.properties` → `appVersion` (currently **1.7.0**); versionCode = MAJOR*10000 + MINOR*100 +
   PATCH; the build fails without a `## [x.y.z]` CHANGELOG entry. Keep README, THIRD_PARTY_NOTICES and About `FEATURES`
   in sync. Before/after pictures of visible changes in `docs/screenshots/<x.y.z>/`.
 
@@ -170,5 +170,9 @@ README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where not
 - **Click handlers are lambdas**: `tapped { save() }`, never `tapped(onClick = ::save)` or `onX = ::localFun`.
 - **Update notes**: app-common's `UpdateNotes(markdown)` in place of `Text(notesText(release), …)` on the Updates page and
   the update sheet.
-- Not done here yet (2026-12-28): `UpdateNotes` (the app still has its own `notesText` in `ui/UpdatesScreen.kt`), progress
-  haptics on the update download and the reading spinner, and `onBack = ::pop` in `MainActivity` to make a lambda.
+- **1.7.0 (user, 2026-12-28: "Yes to all")**: app-common at 2d4e7b8; `UpdateNotes` on the Updates page and update sheet
+  (`notesMarkdown` strips the build marker); `ProgressHaptics` by both download bars, `IndeterminateHaptics` in
+  `ReadingDialog`, READY when a downloaded update is ready (`ReadyHaptic`, and when the sheet offers it); every page
+  callback in `MainActivity` is a lambda; ingredient and step ticks ON/OFF, SELECT per picture swiped to, REJECT for
+  removing a picture; `snowCap` on recipe cards. The reading spinner stays a plain spinner: app-common's
+  `WavyCircularProgress` needs an amount, and reading has none.

@@ -34,9 +34,12 @@ submodule here.
 
 Haptics: app-common's `haptics` package. Buttons use `onClick = tapped { … }` (TAP; `tapped(Haptic.SELECT)` for chips
 and radio rows; `tapped(Haptic.WARNING)` for what opens Delete, `tapped(Haptic.REJECT)` for Delete and Discard),
-`TipIconButton(…, kind = …)` (favourite: ON/OFF), tick boxes `switched { … }`, outcomes `Haptics.play(…)` (save and
-backup/restore CONFIRM, failures REJECT, an import that finished reading DONE). `SettingRow` and the About parts buzz
-by themselves. There's no switch: it follows the phone's touch feedback setting.
+`TipIconButton(…, kind = …)` (favourite: ON/OFF), ticked ingredients and steps `tapped(ON/OFF)`, removing a picture
+REJECT, a recipe picture swiped to SELECT, outcomes `Haptics.play(…)` (save and backup/restore CONFIRM, failures
+REJECT, an import that finished reading DONE). Progress: `ProgressHaptics` by the update download bars,
+`IndeterminateHaptics` in the reading dialog, READY when a downloaded update is ready. `SettingRow` and the About parts
+buzz by themselves. There's no switch: it follows the phone's touch feedback setting. Which kind when: app-common's
+`docs/HAPTICS.md`. Click handlers are lambdas (`tapped { save() }`), never `::localFun`.
 
 ## Saving a recipe
 

@@ -136,10 +136,12 @@ fun ReadingDialog(message: String, onCancel: () -> Unit) {
     WideAlertDialog(
         onDismiss = {},
         title = "Adding a recipe",
-        confirm = { TextButton(onClick = tapped(onClick = onCancel)) { Text("Cancel") } },
+        confirm = { TextButton(onClick = tapped { onCancel() }) { Text("Cancel") } },
         text = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp)
+                // A faint tick while it reads, so you can feel it's still going (app-common).
+                IndeterminateHaptics()
                 Text(message, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp))
             }
         },
