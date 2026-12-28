@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.ui.SearchField
+import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.ui.DOCK_GAP
 import io.github.stephenjoy98.common.ui.DOCK_HEIGHT
 import io.github.stephenjoy98.common.ui.LocalDockInset
@@ -46,13 +48,10 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -149,7 +148,7 @@ fun LibraryScreen(open: (Page) -> Unit, import: (ImportRequest) -> Unit, onNew: 
                 Column(Modifier.statusBarsPadding()) {
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) { ProfileButton(open) }
                     Text("Recipes", style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 20.dp))
-                    SearchField(query) { query = it }
+                    SearchField(query, { query = it }, "Search recipes, ingredients, authors")
                     if (all.isNotEmpty()) {
                         Row(
                             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 12.dp),
@@ -211,27 +210,6 @@ private fun ProfileButton(open: (Page) -> Unit) {
             DropdownMenuItem(text = { Text("About") }, leadingIcon = { MaterialIcon(R.drawable.ic_info, null) }, onClick = tapped { menu = false; open(Page.About) })
         }
     }
-}
-
-@Composable
-private fun SearchField(query: String, onChange: (String) -> Unit) {
-    TextField(
-        value = query,
-        onValueChange = onChange,
-        modifier = Modifier.fillMaxWidth(),
-        placeholder = { Text("Search recipes, ingredients, authors") },
-        leadingIcon = { MaterialIcon(R.drawable.ic_search, null) },
-        trailingIcon = { if (query.isNotEmpty()) TipIconButton(R.drawable.ic_close, "Clear", { onChange("") }) },
-        singleLine = true,
-        shape = RoundedCornerShape(28.dp),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-            unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-        ),
-    )
 }
 
 @Composable
@@ -346,9 +324,9 @@ private fun LinkDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
         dismiss = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") } },
         text = {
             Column {
-                OutlinedTextField(
-                    value = text, onValueChange = { text = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Link to a recipe") },
+                AppTextField(
+                    value = text, onValueChange = { text = it }, modifier = Modifier.fillMaxWidth(),
+                    label = "Link to a recipe",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                 )
                 Spacer(Modifier.height(8.dp))
