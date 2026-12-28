@@ -102,6 +102,21 @@ fun updateStatus(): String {
 }
 
 /**
+ * READY once, when an update that downloaded by itself becomes ready while this is on screen (not when it was ready
+ * already as the page opened).
+ */
+@Composable
+private fun ReadyHaptic(state: Updater.State) {
+    val context = LocalContext.current
+    val wasReady = remember { booleanArrayOf(state is Updater.State.Ready) }
+    LaunchedEffect(state is Updater.State.Ready) {
+        val ready = state is Updater.State.Ready
+        if (ready && !wasReady[0]) Haptics.play(context, Haptic.READY)
+        wasReady[0] = ready
+    }
+}
+
+/**
  * Settings › Updates: this version, whether a newer one is out on GitHub and a button to get it (with its notes
  * and download progress), which releases to follow, automatic updates and the install permission.
  */
@@ -123,6 +138,7 @@ fun UpdatesScreen(onBack: () -> Unit) {
     val canInstall = remember(resumes) { context.packageManager.canRequestPackageInstalls() }
     LaunchedEffect(Unit) { if (Updater.state.value == Updater.State.Idle) Updater.check(context) }
     val release = state.release
+    ReadyHaptic(state)
 
     PageScaffold("Updates", onBack) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
@@ -262,6 +278,8 @@ fun UpdateSheet(onHome: Boolean) {
         if (offered != null && onHome && !UpdatePrompt.offeredThisSession) {
             UpdatePrompt.offeredThisSession = true
             open = true
+            // An update that downloaded by itself is ready: its prompt appears (READY).
+            if (state is Updater.State.Ready) Haptics.play(context, Haptic.READY)
         }
     }
     if (!open) return
@@ -310,7 +328,7 @@ fun UpdateSheet(onHome: Boolean) {
             UpdateNotes(release.notes, Modifier.padding(top = 8.dp), maxHeight = 320.dp)
             Spacer(Modifier.height(20.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = tapped(onClick = close), modifier = Modifier.weight(1f).height(48.dp)) { Text(if (updating) "Hide" else "Later") }
+                OutlinedButton(onClick = tapped { close() }, modifier = Modifier.weight(1f).height(48.dp)) { Text(if (updating) "Hide" else "Later") }
                 val busy = state is Updater.State.Downloading || state is Updater.State.Installing
                 Button(
                     enabled = !busy,

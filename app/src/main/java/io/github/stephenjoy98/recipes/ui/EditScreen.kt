@@ -295,7 +295,7 @@ private fun Banner(found: Found, problem: String?) {
 
 @Composable
 private fun PictureTile(file: File?, cover: Boolean, onCover: () -> Unit, onRemove: () -> Unit) {
-    Box(Modifier.size(96.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = tapped(onClick = onCover))) {
+    Box(Modifier.size(96.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = tapped { onCover() })) {
         RecipeImage(file, Modifier.fillMaxSize(), targetPx = 200)
         if (cover) {
             Text(
@@ -306,7 +306,7 @@ private fun PictureTile(file: File?, cover: Boolean, onCover: () -> Unit, onRemo
         }
         Box(
             Modifier.align(Alignment.TopEnd).padding(4.dp).size(26.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.6f))
-                .clickable(onClick = tapped(onClick = onRemove)),
+                .clickable(onClick = tapped(Haptic.REJECT) { onRemove() }),
             contentAlignment = Alignment.Center,
         ) { MaterialIcon(R.drawable.ic_close, "Remove picture", Modifier.size(16.dp), Color.White) }
     }
@@ -348,7 +348,7 @@ private fun ListSection(title: String, items: List<String>, editing: Boolean, bu
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("$title · ${items.size}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            TextButton(onClick = tapped(onClick = onEdit)) { Text(if (editing) "Done" else "Edit") }
+            TextButton(onClick = tapped { onEdit() }) { Text(if (editing) "Done" else "Edit") }
         }
         if (editing) {
             editor()
@@ -370,7 +370,7 @@ private fun ListSection(title: String, items: List<String>, editing: Boolean, bu
             }
             if (items.size > shown.size) {
                 Text("+ ${items.size - shown.size} more", style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 26.dp, top = 2.dp).clickable(onClick = tapped(onClick = onEdit)))
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 26.dp, top = 2.dp).clickable(onClick = tapped { onEdit() }))
             }
         }
     }

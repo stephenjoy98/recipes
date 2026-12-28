@@ -304,7 +304,7 @@ private fun AddSheet(onDismiss: () -> Unit, import: (ImportRequest) -> Unit, onN
 
 @Composable
 private fun AddRow(@DrawableRes icon: Int, title: String, subtitle: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = tapped(onClick = onClick)).padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = tapped { onClick() }).padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         MaterialIcon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.padding(start = 20.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
@@ -328,7 +328,7 @@ private fun LinkDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
         onDismiss = onDismiss,
         title = "Paste a link",
         confirm = { TextButton(enabled = url != null, onClick = tapped { url?.let(onAdd) }) { Text("Add") } },
-        dismiss = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") } },
+        dismiss = { TextButton(onClick = tapped { onDismiss() }) { Text("Cancel") } },
         text = {
             Column {
                 AppTextField(

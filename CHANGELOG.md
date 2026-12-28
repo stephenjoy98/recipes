@@ -4,6 +4,13 @@ Everything that changes in Cookbook Recipes, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.7.2] - 2026-12-28
+
+### Changed
+
+- **More of what happens can be felt**: a buzz when an update that downloaded by itself is ready, ticking a step off
+  feels like a switch going on or off, and removing a picture from a recipe gives the "deleted" buzz.
+
 ## [1.7.1] - 2026-12-28
 
 ### Added

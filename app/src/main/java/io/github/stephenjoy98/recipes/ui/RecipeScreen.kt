@@ -196,7 +196,7 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
                             n++
                             val on = i in done
                             Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = tapped { done = if (on) done - i else done + i })
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = tapped(if (on) Haptic.OFF else Haptic.ON) { done = if (on) done - i else done + i })
                                     .padding(vertical = 10.dp),
                             ) {
                                 StepNumber(n)
