@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.winter.snowCap
 import io.github.stephenjoy98.common.ui.SearchField
 import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.ui.DOCK_GAP
@@ -214,7 +215,13 @@ private fun ProfileButton(open: (Page) -> Unit) {
 
 @Composable
 private fun RecipeCard(r: Recipe, onClick: () -> Unit) {
-    Surface(onClick = tapped(onClick = onClick), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(
+        onClick = tapped { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        // The winter theme's snow settles on each card, its own drift per recipe.
+        modifier = Modifier.snowCap(16.dp, seed = r.id.hashCode()),
+    ) {
         Column {
             Box {
                 RecipeImage(r.cover?.let { RecipeStore.file(r, it) }, Modifier.fillMaxWidth().aspectRatio(4f / 3f), targetPx = 400)

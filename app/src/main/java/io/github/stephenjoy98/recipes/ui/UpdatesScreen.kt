@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.haptics.ProgressHaptics
 import io.github.stephenjoy98.common.changelog.UpdateNotes
 import io.github.stephenjoy98.common.haptics.*
 import android.content.Intent
@@ -143,6 +144,7 @@ fun UpdatesScreen(onBack: () -> Unit) {
                     (state as? Updater.State.Downloading)?.let {
                         Spacer(Modifier.height(8.dp))
                         LinearProgressIndicator(progress = { it.fraction }, modifier = Modifier.fillMaxWidth())
+                        ProgressHaptics(it.fraction)
                     }
                     if (release != null && release.notes.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
@@ -291,6 +293,7 @@ fun UpdateSheet(onHome: Boolean) {
                     Text("Downloading… ${(s.fraction * 100).toInt()}%", style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(8.dp))
                     LinearProgressIndicator(progress = { s.fraction }, modifier = Modifier.fillMaxWidth())
+                    ProgressHaptics(s.fraction)
                     Spacer(Modifier.height(12.dp))
                 }
                 is Updater.State.Installing -> {

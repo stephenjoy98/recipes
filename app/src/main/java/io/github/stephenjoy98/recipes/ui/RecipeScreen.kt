@@ -2,6 +2,8 @@ package io.github.stephenjoy98.recipes.ui
 
 import kotlinx.coroutines.flow.drop
 import androidx.compose.runtime.snapshotFlow
+import io.github.stephenjoy98.common.haptics.toward
+import io.github.stephenjoy98.common.haptics.Haptics
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import android.content.Intent
@@ -136,19 +138,33 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
                     if (base != null && recipe.ingredients.isNotEmpty()) {
                         Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                TipIconButton(R.drawable.ic_remove, "Fewer servings", { if (servings > 1) servings-- }, enabled = servings > 1)
+                                TipIconButton(R.drawable.ic_remove, "Fewer servings", { if (servings > 1) servings-- }, enabled = servings > 1,
+                                    kind = if (servings <= 2) Haptic.EDGE else Haptic.STEP)
                                 Text(
                                     if (servings == 1) "1 serving" else "$servings servings",
                                     style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f),
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 )
-                                TipIconButton(R.drawable.ic_add, "More servings", { if (servings < 200) servings++ })
+                                TipIconButton(R.drawable.ic_add, "More servings", { if (servings < 200) servings++ },
+                                    kind = if (servings >= 199) Haptic.EDGE else Haptic.STEP)
                             }
                         }
                         Spacer(Modifier.height(8.dp))
                     }
                     if (recipe.ingredients.isEmpty()) Muted("No ingredients yet")
                     val factor = if (base != null && servings > 0) servings.toDouble() / base else 1.0
+                    // Ticking off ingredients fills a set: each tick a little firmer, all of them DONE; untick is OFF.
+                    val tickContext = LocalContext.current
+                    val countable = recipe.ingredients.count { !it.endsWith(":") }
+                    val toggle: (Int) -> Unit = { i ->
+                        if (i in ticked) {
+                            ticked = ticked - i
+                            Haptics.play(tickContext, Haptic.OFF)
+                        } else {
+                            ticked = ticked + i
+                            Haptics.toward(tickContext, ticked.size, countable)
+                        }
+                    }
                     recipe.ingredients.forEachIndexed { i, line ->
                         val on = i in ticked
                         val heading = line.endsWith(":")
@@ -156,10 +172,10 @@ fun RecipeScreen(id: String, onBack: () -> Unit, open: (Page) -> Unit) {
                             Text(line.trimEnd(':'), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
                         } else {
                             Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = tapped { ticked = if (on) ticked - i else ticked + i }),
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { toggle(i) },
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Checkbox(on, onCheckedChange = switched { ticked = if (on) ticked - i else ticked + i })
+                                Checkbox(on, onCheckedChange = { toggle(i) })
                                 Text(
                                     Quantities.scale(line, factor),
                                     style = MaterialTheme.typography.bodyLarge,
