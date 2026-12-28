@@ -10,8 +10,8 @@ every release (once the app exists).
 shared links, PDFs, photos and screenshots, or typed in. Same owner and the **same rules as `stephenjoy98/heat-map`
 and `stephenjoy98/mycopi`** (the user asked for that on 2026-12-11): mockup first, before/after pictures, SemVer,
 beta/stable CI, wide dialogs, Material icons (no emoji), the shared theme, the shared About page and apps list.
-Read heat-map's CLAUDE.md ("Workflow rules", "About page", "Same theme in every app", "How to work in this
-environment", "Versioning", "User preferences and style") and Mycopi's for the details; copy code from them.
+Since 2026-12-13 the shared rules and code live in **app-common** (the `app-common/` submodule): read its CLAUDE.md,
+README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where notes disagree, the newest dated one counts.
 
 - Owner: **@stephenjoy98** (GitHub), based in Canada. Licence: **GPL-3.0-or-later** (LICENSE + NOTICE with heat-map's
   section 7 exception for linking Google Play services, Firebase, ML Kit and Google Identity).
@@ -19,7 +19,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   (set by the user, 2026-12-12). If a session is assigned another work branch, branch from the latest `main` and open a PR into `main`.
   Commit messages end with the Co-Authored-By / Claude-Session trailers from the session's system reminder. No model
   names in commits or code.
-- App name **Cookbook Recipes** (user, 2026-12-12). Planned package `io.github.stephenjoy98.recipes`, single `app`
+- App name **Cookbook Recipes** (user, 2026-12-12). Package `io.github.stephenjoy98.recipes`, single `app`
   module, APK asset `cookbook-recipes-X.Y.Z.apk`. **Not in app-common's apps list**:
   the user took it out while it's work in progress (2026-12-27); don't add it back until they say so.
 - Toolchain (same as heat-map/Mycopi): Kotlin 2.2.21, AGP 8.13.0, Gradle 8.14.3, compileSdk 36, targetSdk 35,
@@ -66,7 +66,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 - `ui/`: `MainActivity` (stack navigation with `Page`, share-intent parsing → `ImportRequest`, `Drafts`),
   `LibraryScreen`, `EditScreen`, `RecipeScreen`, `OriginalScreen` (WebView with JS off / PDF pages / pictures),
   `BackupScreen`, `SettingsScreen`, plus the shared `AboutScreen`, `UpdatesScreen`, `Theme`, `Common` from Mycopi.
-- `apps/`, `update/`, `data/Changelog.kt`: copied from Mycopi (apps list, self-updater, bundled CHANGELOG.md).
+- `update/`: the self-updater (from Mycopi). The apps list and the changelog parser are app-common's now (1.4.0).
 - Tests: `app/src/test/.../ParsersTest.kt` (JSON-LD, page text, OCR text, quantities, entities).
 - **Fast CI and progress in chat (user, 2026-12-24: "Apply the same CI setup to all other apps and all chats in the
   future")**: the workflow follows app-common's `docs/CI.md`: `build` (debug only on branches, release too on main) ‖
@@ -74,10 +74,15 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   <out> <suite>`, `all` runs every one) on a cached emulator snapshot → `screenshots` merges them onto ci-screenshots
   (steps.txt has a section per suite); `publish` on main after build + unit-tests. Docs-only pushes skip the emulator,
   a newer push cancels an older branch run, gradle.properties turns on the build and configuration caches. New taps go
-  in the suite they belong to. Every progress update in chat starts with `▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱ 57% · about 4 min left`
-  (CI: `python3 -I app-common/tools/ci_progress.py <owner/repo> <branch>`).
-- CI: `.github/workflows/android.yml` (Mycopi's, plus "Add Firebase config"); `tools/emulator-smoke.sh` shares a
-  text recipe, saves it and taps through every page.
+  in the suite they belong to. One `emulator` job (`emulator-passed`) stands for the whole matrix, as main's
+  protection rule asks (1.6.1).
+- **Progress in chat (user, 2026-12-28; replaces the 16-block bar)**: every update starts with a bar of 20 blocks in
+  backticks, the percentage, the time left and when it will be done in the user's time zone (America/Vancouver, never
+  UTC), then a line per step: `▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱` 57% · about 4 min left (done ~8:31 AM). CI:
+  `TZ=America/Vancouver python3 -I app-common/tools/ci_progress.py stephenjoy98/recipes <commit or branch>`.
+- CI: `.github/workflows/android.yml` (app-common's `docs/CI.md` layout, plus "Add Firebase config");
+  `tools/emulator-smoke.sh` suites `recipe` (share a text recipe, save it, scale, steps) and `app` (Add sheet, search,
+  Settings, Backup, Updates, About).
 
 ## Firebase (new project for this app, user 2026-12-12)
 
@@ -154,3 +159,16 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 - **1.6.0 (user, 2026-12-23)**: no Vibration switch in Look and feel any more ("Remove the vibration buttons"); the buzzing stays and
   follows the phone's touch feedback. The account's page and Backup are app-common's `AccountPage` and `BackupPage`
   (`settings/BackupParts.kt`), mockup there in `docs/design/account-and-backup.png`: change their look there, for every app.
+
+## Shared rules added 2026-12-28 (app-common)
+
+- **Text boxes** (1.6.2): app-common's `AppTextField` for every text box and `SearchField` for the search bar, never a bare
+  `OutlinedTextField`.
+- **Haptics by Google's guides**: read app-common's `docs/HAPTICS.md` before adding a control (STEP/EDGE for drags, `slid`
+  on every slider, GRAB/DROP, rising CONFIRM and DONE). Progress indicators that show something happening get
+  `ProgressHaptics(fraction)` or `IndeterminateHaptics()`; READY when a downloaded update is ready.
+- **Click handlers are lambdas**: `tapped { save() }`, never `tapped(onClick = ::save)` or `onX = ::localFun`.
+- **Update notes**: app-common's `UpdateNotes(markdown)` in place of `Text(notesText(release), …)` on the Updates page and
+  the update sheet.
+- Not done here yet (2026-12-28): `UpdateNotes` (the app still has its own `notesText` in `ui/UpdatesScreen.kt`), progress
+  haptics on the update download and the reading spinner, and `onBack = ::pop` in `MainActivity` to make a lambda.
