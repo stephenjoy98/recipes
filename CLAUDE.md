@@ -29,7 +29,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 
 - Every app ships README (features, privacy, install, build), docs/ARCHITECTURE.md, CONTRIBUTING.md, NOTICE,
   THIRD_PARTY_NOTICES.md and KDoc on public code; keep them true with every release (added here in 1.1.0).
-- Version only in `gradle.properties` → `appVersion` (currently **1.6.2**); versionCode = MAJOR*10000 + MINOR*100 +
+- Version only in `gradle.properties` → `appVersion` (currently **1.7.0**); versionCode = MAJOR*10000 + MINOR*100 +
   PATCH; the build fails without a `## [x.y.z]` CHANGELOG entry. Keep README, THIRD_PARTY_NOTICES and About `FEATURES`
   in sync. Before/after pictures of visible changes in `docs/screenshots/<x.y.z>/`.
 
@@ -154,3 +154,6 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 - **1.6.0 (user, 2026-12-23)**: no Vibration switch in Look and feel any more ("Remove the vibration buttons"); the buzzing stays and
   follows the phone's touch feedback. The account's page and Backup are app-common's `AccountPage` and `BackupPage`
   (`settings/BackupParts.kt`), mockup there in `docs/design/account-and-backup.png`: change their look there, for every app.
+- **1.7.0 (user, 2026-12-28)**: app-common's snow that piles up, slides, falls and turns with the phone; `UpdateNotes` for an update's
+  notes (`notesText` is gone); its haptics by Google's guides (its docs/HAPTICS.md: read it before adding a control). Gaps
+  filled here: the recipe pictures (SELECT) and the update frequency.

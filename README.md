@@ -21,7 +21,8 @@ with Firebase.
 - **Settings**: one short page of sections, each with a page of its own, in the same order in all my apps: your account
   (backup, sign out), Look and feel, Updates, About.
 - **Dock**: a floating dock at the bottom, the same in all my apps: Recipes · Settings.
-- **Winter**: from December to February snow falls over the pages and settles on the cards (Settings → Look and feel →
+- **Winter**: from December to February snow falls over the pages and piles up slowly on the cards. It
+  follows the phone's tilt, and slides and tumbles off past 60° (Settings → Look and feel →
   Winter turns it off or on).
 
 ## Privacy

@@ -4,6 +4,20 @@ Everything that changes in Cookbook Recipes, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.7.0] - 2026-12-28
+
+### Added
+
+- **More to feel**: swiping through a recipe's pictures and choosing which updates to get.
+
+### Changed
+
+- **The winter snow behaves like snow**: it falls where the phone tilts and piles up slowly on the cards. Tilt the phone far and
+  part of it slides along the card while part crumbles and falls; tilt the other way and it all turns round.
+- **What's new in an update is easier to read**: the notes have a box of their own with a scrollbar.
+- **Vibrations feel clearer**: good news rises, bad news is heavy, and phones without fine vibration get short clicks instead of a
+  buzz.
+
 ## [1.6.2] - 2026-12-28
 
 ### Changed
