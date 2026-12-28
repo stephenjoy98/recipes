@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.ui.fieldColor
+import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.haptics.*
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -36,7 +38,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -176,7 +177,7 @@ fun EditScreen(onClose: () -> Unit, onSaved: (String) -> Unit) {
                 title = { Text(if (isNew) "New recipe" else "Edit recipe") },
                 navigationIcon = { TipIconButton(R.drawable.ic_close, if (isNew) "Discard" else "Close", { if (needsConfirm) confirmClose = true else onClose() }) },
                 actions = {
-                    Button(onClick = tapped(onClick = ::save), enabled = !saving, modifier = Modifier.padding(end = 12.dp)) { Text("Save") }
+                    Button(onClick = tapped { save() }, enabled = !saving, modifier = Modifier.padding(end = 12.dp)) { Text("Save") }
                 },
             )
         },
@@ -197,7 +198,7 @@ fun EditScreen(onClose: () -> Unit, onSaved: (String) -> Unit) {
                 }
                 Box(
                     Modifier.size(96.dp).clip(RoundedCornerShape(12.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+                        .background(fieldColor()).border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
                         .clickable(onClick = tapped { addPictures.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }),
                     contentAlignment = Alignment.Center,
                 ) { MaterialIcon(R.drawable.ic_add_photo_alternate, "Add pictures", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -219,21 +220,21 @@ fun EditScreen(onClose: () -> Unit, onSaved: (String) -> Unit) {
             Field("Source", source, { edit { source = it } }, icon = R.drawable.ic_link, keyboard = KeyboardType.Uri)
 
             ListSection("Ingredients", lines(ingredients), editIngredients, bullets = true, onEdit = { editIngredients = !editIngredients }) {
-                OutlinedTextField(
+                AppTextField(
                     ingredients, { edit { ingredients = it } }, Modifier.fillMaxWidth(),
-                    label = { Text("One ingredient per line") }, minLines = 4,
+                    label = "One ingredient per line", minLines = 4,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 )
             }
             ListSection("Steps", lines(steps), editSteps, bullets = false, onEdit = { editSteps = !editSteps }) {
-                OutlinedTextField(
+                AppTextField(
                     steps, { edit { steps = it } }, Modifier.fillMaxWidth(),
-                    label = { Text("One step per line") }, minLines = 4,
+                    label = "One step per line", minLines = 4,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 )
             }
-            OutlinedTextField(
-                notes, { edit { notes = it } }, Modifier.fillMaxWidth(), label = { Text("Notes") }, minLines = 2,
+            AppTextField(
+                notes, { edit { notes = it } }, Modifier.fillMaxWidth(), label = "Notes", minLines = 2,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             )
             Spacer(Modifier.height(24.dp))
@@ -321,9 +322,8 @@ private fun Field(
     keyboard: KeyboardType = KeyboardType.Text,
     capitalize: Boolean = false,
 ) {
-    OutlinedTextField(
-        value, onChange, modifier, label = { Text(label) }, singleLine = true,
-        leadingIcon = icon?.let { { MaterialIcon(it, null) } },
+    AppTextField(
+        value, onChange, modifier, label = label, icon = icon,
         keyboardOptions = KeyboardOptions(
             keyboardType = keyboard,
             capitalization = if (capitalize) KeyboardCapitalization.Words else KeyboardCapitalization.None,
@@ -336,10 +336,9 @@ private fun DateField(text: String, modifier: Modifier, onClick: () -> Unit, onC
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     LaunchedEffect(pressed) { if (pressed) onClick() }
-    OutlinedTextField(
-        text, {}, modifier, readOnly = true, singleLine = true, label = { Text("Published") },
-        leadingIcon = { MaterialIcon(R.drawable.ic_event, null) },
-        trailingIcon = if (text.isNotEmpty()) ({ TipIconButton(R.drawable.ic_close, "Clear date", onClear) }) else null,
+    AppTextField(
+        text, {}, modifier, readOnly = true, label = "Published", icon = R.drawable.ic_event,
+        end = if (text.isNotEmpty()) ({ TipIconButton(R.drawable.ic_close, "Clear date", onClear) }) else null,
         interactionSource = interaction,
     )
 }
