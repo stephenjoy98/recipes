@@ -83,7 +83,7 @@ private val FEATURES = listOf(
     R.drawable.ic_palette to "Light and dark themes, colours from your wallpaper, and Material expressive",
     R.drawable.ic_open_in_new to "Lists my other apps: open the ones you have, read about and install the others",
     R.drawable.ic_system_update to "Updates itself from GitHub releases: stable, new features only, or beta, by hand or automatically",
-    R.drawable.ic_ac_unit to "A winter theme from December to February: snow falls over the pages and settles on the cards",
+    R.drawable.ic_ac_unit to "A winter theme from December to February: snow follows the phone's tilt and piles up on the cards",
 )
 
 @Composable

@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.recipes.ui
 
+import kotlinx.coroutines.flow.drop
+import androidx.compose.runtime.snapshotFlow
 import io.github.stephenjoy98.common.haptics.toward
 import io.github.stephenjoy98.common.haptics.Haptics
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
@@ -301,6 +303,9 @@ private fun Hero(recipe: Recipe) {
     Box(Modifier.fillMaxWidth().height(if (pics.isEmpty()) 140.dp else 320.dp)) {
         if (pics.isNotEmpty()) {
             val pager = rememberPagerState { pics.size }
+            // Each picture swiped to is felt, not the one it opens on.
+            val haptic = rememberHaptic()
+            LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.drop(1).collect { haptic(Haptic.SELECT) } }
             HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
                 RecipeImage(RecipeStore.file(recipe, pics[page]), Modifier.fillMaxSize(), targetPx = 1080)
             }

@@ -122,6 +122,7 @@ private fun ReadyHaptic(state: Updater.State) {
  */
 @Composable
 fun UpdatesScreen(onBack: () -> Unit) {
+    val haptic = rememberHaptic()
     val context = LocalContext.current
     val uri = LocalUriHandler.current
     val scope = rememberCoroutineScope()
@@ -205,6 +206,7 @@ fun UpdatesScreen(onBack: () -> Unit) {
                         Row(
                             Modifier.fillMaxWidth()
                                 .selectable(selected = frequency == f, role = Role.RadioButton) {
+                                    haptic(Haptic.SELECT)
                                     Prefs.setUpdateFrequency(f)
                                     scope.launch { Updater.check(context) }
                                 }
