@@ -65,8 +65,10 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   {r, f, n, of, d: Blob}), `SyncWorker`. Rules in `firestore.rules` (owner only).
 - `ui/`: `MainActivity` (stack navigation with `Page`, share-intent parsing → `ImportRequest`, `Drafts`),
   `LibraryScreen`, `EditScreen`, `RecipeScreen`, `OriginalScreen` (WebView with JS off / PDF pages / pictures),
-  `BackupScreen`, `SettingsScreen`, plus the shared `AboutScreen`, `UpdatesScreen`, `Theme`, `Common` from Mycopi.
-- `apps/`, `update/`, `data/Changelog.kt`: copied from Mycopi (apps list, self-updater, bundled CHANGELOG.md).
+  `BackupScreen` and `SettingsScreen` (app-common's `BackupPage`, `AccountPage`, `SettingsTree`), `AboutScreen`,
+  `UpdatesScreen`, a thin `Theme` and `Common` (small helpers).
+- `update/`: the self-updater, copied from Mycopi. The apps list and the changelog parser now come from app-common
+  (`apps/`, `changelog/`); this app's own copies are gone (`data/Changelog.kt` since 1.4.0).
 - Tests: `app/src/test/.../ParsersTest.kt` (JSON-LD, page text, OCR text, quantities, entities).
 - **Fast CI and progress in chat (user, 2026-12-24: "Apply the same CI setup to all other apps and all chats in the
   future")**: the workflow follows app-common's `docs/CI.md`: `build` (debug only on branches, release too on main) ‖
@@ -74,8 +76,13 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   <out> <suite>`, `all` runs every one) on a cached emulator snapshot → `screenshots` merges them onto ci-screenshots
   (steps.txt has a section per suite); `publish` on main after build + unit-tests. Docs-only pushes skip the emulator,
   a newer push cancels an older branch run, gradle.properties turns on the build and configuration caches. New taps go
-  in the suite they belong to. Every progress update in chat starts with `▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱ 57% · about 4 min left`
-  (CI: `python3 -I app-common/tools/ci_progress.py <owner/repo> <branch>`).
+  in the suite they belong to. One check named `emulator` (`emulator-passed`) stands for the whole matrix, as main's
+  protection rule asks (app-common docs/CI.md, 2026-12-27).
+- **Progress in chat (user, 2026-12-24; 20 blocks and the finish time, 2026-12-28)**: every progress update starts with a
+  bar of 20 blocks (5% each) in backticks, the percentage, the time left and when it will be done, in the owner's
+  time zone (America/Vancouver, never UTC), then a line per job (✓ done, … running, ✗ failed):
+  `▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱` 57% · about 4 min left (done ~8:31 AM). It replaces the old 16-block bar. CI:
+  `TZ=America/Vancouver python3 -I app-common/tools/ci_progress.py <owner/repo> <commit or branch>`; other work: estimate.
 - CI: `.github/workflows/android.yml` (Mycopi's, plus "Add Firebase config"); `tools/emulator-smoke.sh` shares a
   text recipe, saves it and taps through every page.
 
@@ -133,7 +140,16 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 - **Haptics** (user, 2026-12-15: "different type of actions must have different haptic feel"): app-common's engine,
   `tapped { }` / `tapped(Haptic.X) { }` / `switched { }` on every control, `Haptics.play(Haptic.X)` for outcomes
   (CONFIRM saved/backed up, REJECT failed/deleted, WARNING before a destructive question, DONE import read); never
-  wrap `SettingRow`/About parts (they buzz already).
+  wrap `SettingRow`/About parts/the dock (they buzz already). No Vibration switch (user, 2026-12-23); it follows the
+  phone's touch feedback. **By Google's guides (user, 2026-12-28)**: which kind when is app-common's `docs/HAPTICS.md`;
+  read it before adding a control (`STEP`/`EDGE` with `slid`/`rememberNotches` for drags and steppers, `GRAB`/`DROP`,
+  `Haptics.toward` for a set filling up). Click handlers are lambdas: `tapped { save() }`, never `tapped(onClick = ::save)`.
+- **Progress haptics (user, 2026-12-18)**: next to every indicator that shows work happening (download, backup,
+  import), `ProgressHaptics(fraction)` for a determinate one, `IndeterminateHaptics()` for a spinner.
+- **Text boxes (user, 2026-12-28)**: app-common's `AppTextField` for every text box, `SearchField` for every search bar;
+  never a bare `OutlinedTextField` (here since 1.6.2).
+- **Update notes (user, 2026-12-28)**: a new version's notes on the Updates page and the update sheet go in app-common's
+  `UpdateNotes(markdown)` (a lighter box that scrolls, with a scrollbar), mockup there in `docs/design/update-notes.png`.
 
 ## M3 Expressive (user, 2026-12-15: "All UI, UX and animations follow M3 Expressive", in every app)
 
@@ -146,11 +162,15 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 - **1.4.0 (owner, 2026-12-22, mockup approved in Waypoint `docs/design/dock-everywhere-mockup.png`)**: app-common's
   `AppDock` (Recipes · Settings; home always left, Settings always right, the rest is this app's), shown on the first page and
   on Settings; the top bar's gear is gone. What's new is app-common's short `WhatsNewSheet` (`changelog/`, this app's
-  own `data/Changelog.kt` removed). Winter theme: `ProvideSnow` in the theme, `Snowfall()` over the app,
-  `winterTile()` in Settings → Look.
+  own `data/Changelog.kt` removed). Winter theme: `ProvideSnow` comes with `AppTheme`, the Winter switch with
+  `lookTiles` (Settings → Look and feel); the app only puts `Snowfall()` over its pages, `snowCap` on cards it draws
+  itself and `snowRoom()` above the first card of a page that scrolls. Since 2026-12-28 the snow follows the phone's
+  tilt and slides off past 60° (all in app-common's `winter/`).
 - **1.5.0, the settings tree (user, 2026-12-23: "Build the settings tree as you suggested, have the same sequence, settings
   names and icons")**: app-common's `SettingsTree`, mockups there in `docs/design/settings-tree-1.png` and `-2.png`. New
   settings go inside a section's page, never on the first one.
 - **1.6.0 (user, 2026-12-23)**: no Vibration switch in Look and feel any more ("Remove the vibration buttons"); the buzzing stays and
   follows the phone's touch feedback. The account's page and Backup are app-common's `AccountPage` and `BackupPage`
   (`settings/BackupParts.kt`), mockup there in `docs/design/account-and-backup.png`: change their look there, for every app.
+- **Foldables and tablets, later (user, 2026-12-22)**: not started. Until then: no locked orientation, no sizes taken
+  from one phone's screen, pages that keep their state when the window changes size. The shared parts will be in app-common.
