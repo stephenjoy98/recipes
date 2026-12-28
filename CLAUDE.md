@@ -10,8 +10,8 @@ every release (once the app exists).
 shared links, PDFs, photos and screenshots, or typed in. Same owner and the **same rules as `stephenjoy98/heat-map`
 and `stephenjoy98/mycopi`** (the user asked for that on 2026-12-11): mockup first, before/after pictures, SemVer,
 beta/stable CI, wide dialogs, Material icons (no emoji), the shared theme, the shared About page and apps list.
-Read heat-map's CLAUDE.md ("Workflow rules", "About page", "Same theme in every app", "How to work in this
-environment", "Versioning", "User preferences and style") and Mycopi's for the details; copy code from them.
+Since 2026-12-13 the shared rules and code live in **app-common** (the `app-common/` submodule): read its CLAUDE.md,
+README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where notes disagree, the newest dated one counts.
 
 - Owner: **@stephenjoy98** (GitHub), based in Canada. Licence: **GPL-3.0-or-later** (LICENSE + NOTICE with heat-map's
   section 7 exception for linking Google Play services, Firebase, ML Kit and Google Identity).
@@ -19,7 +19,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   (set by the user, 2026-12-12). If a session is assigned another work branch, branch from the latest `main` and open a PR into `main`.
   Commit messages end with the Co-Authored-By / Claude-Session trailers from the session's system reminder. No model
   names in commits or code.
-- App name **Cookbook Recipes** (user, 2026-12-12). Planned package `io.github.stephenjoy98.recipes`, single `app`
+- App name **Cookbook Recipes** (user, 2026-12-12). Package `io.github.stephenjoy98.recipes`, single `app`
   module, APK asset `cookbook-recipes-X.Y.Z.apk`. **Not in app-common's apps list**:
   the user took it out while it's work in progress (2026-12-27); don't add it back until they say so.
 - Toolchain (same as heat-map/Mycopi): Kotlin 2.2.21, AGP 8.13.0, Gradle 8.14.3, compileSdk 36, targetSdk 35,
@@ -29,7 +29,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 
 - Every app ships README (features, privacy, install, build), docs/ARCHITECTURE.md, CONTRIBUTING.md, NOTICE,
   THIRD_PARTY_NOTICES.md and KDoc on public code; keep them true with every release (added here in 1.1.0).
-- Version only in `gradle.properties` → `appVersion` (currently **1.7.1**); versionCode = MAJOR*10000 + MINOR*100 +
+- Version only in `gradle.properties` → `appVersion` (currently **1.7.2**); versionCode = MAJOR*10000 + MINOR*100 +
   PATCH; the build fails without a `## [x.y.z]` CHANGELOG entry. Keep README, THIRD_PARTY_NOTICES and About `FEATURES`
   in sync. Before/after pictures of visible changes in `docs/screenshots/<x.y.z>/`.
 
