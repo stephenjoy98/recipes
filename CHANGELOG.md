@@ -4,6 +4,19 @@ Everything that changes in Cookbook Recipes, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.7.0] - 2026-12-28
+
+### Changed
+
+- **A new version's notes sit in a box of their own** on the Updates page and in the update card: a little lighter than the
+  card, with headings and bullets, and a scrollbar when they're long.
+- **Snow settles on your recipe cards** too, each its own drift, and it now follows the phone: tilt it and the snow drifts
+  that way; past 60° part of it slides off the card and part falls.
+- **Vibration, by Google's guides**: good news rises (saved, backed up), and nothing buzzes on phones that can only buzz.
+  Ticking off ingredients clicks a little firmer each time, with a flourish when the last one is ticked. The servings
+  buttons tick like a dial and knock at the end. Downloading an update ticks at each tenth, and reading a recipe ticks softly
+  while it works.
+
 ## [1.6.2] - 2026-12-28
 
 ### Changed

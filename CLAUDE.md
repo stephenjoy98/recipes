@@ -29,7 +29,7 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
 
 - Every app ships README (features, privacy, install, build), docs/ARCHITECTURE.md, CONTRIBUTING.md, NOTICE,
   THIRD_PARTY_NOTICES.md and KDoc on public code; keep them true with every release (added here in 1.1.0).
-- Version only in `gradle.properties` → `appVersion` (currently **1.6.2**); versionCode = MAJOR*10000 + MINOR*100 +
+- Version only in `gradle.properties` → `appVersion` (currently **1.7.0**); versionCode = MAJOR*10000 + MINOR*100 +
   PATCH; the build fails without a `## [x.y.z]` CHANGELOG entry. Keep README, THIRD_PARTY_NOTICES and About `FEATURES`
   in sync. Before/after pictures of visible changes in `docs/screenshots/<x.y.z>/`.
 
@@ -150,6 +150,10 @@ environment", "Versioning", "User preferences and style") and Mycopi's for the d
   never a bare `OutlinedTextField` (here since 1.6.2).
 - **Update notes (user, 2026-12-28)**: a new version's notes on the Updates page and the update sheet go in app-common's
   `UpdateNotes(markdown)` (a lighter box that scrolls, with a scrollbar), mockup there in `docs/design/update-notes.png`.
+- **1.7.0 (owner, 2026-12-28: "Do as you please and finish everything")**: app-common at 2d4e7b8; `UpdateNotes` in
+  `UpdatesScreen` (page and sheet, `notesText` gone); `ProgressHaptics` by both download bars, `IndeterminateHaptics` in
+  `ReadingDialog`; `snowCap` on the library's `RecipeCard`; servings ± play `STEP` (`EDGE` at 1 and 200); ingredient ticks
+  `Haptics.toward` (DONE when all are ticked), untick `OFF`.
 
 ## M3 Expressive (user, 2026-12-15: "All UI, UX and animations follow M3 Expressive", in every app)
 

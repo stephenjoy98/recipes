@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.haptics.IndeterminateHaptics
 import io.github.stephenjoy98.common.haptics.*
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
@@ -140,6 +141,7 @@ fun ReadingDialog(message: String, onCancel: () -> Unit) {
         text = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp)
+                IndeterminateHaptics()
                 Text(message, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp))
             }
         },
