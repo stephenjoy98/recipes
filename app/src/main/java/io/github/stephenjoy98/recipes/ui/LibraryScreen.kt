@@ -1,12 +1,12 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.winter.snowCap
 import io.github.stephenjoy98.common.ui.SearchField
 import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.ui.DOCK_GAP
 import io.github.stephenjoy98.common.ui.DOCK_HEIGHT
 import io.github.stephenjoy98.common.ui.LocalDockInset
 import io.github.stephenjoy98.common.haptics.*
-import io.github.stephenjoy98.common.winter.snowCap
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
@@ -215,9 +215,11 @@ private fun ProfileButton(open: (Page) -> Unit) {
 
 @Composable
 private fun RecipeCard(r: Recipe, onClick: () -> Unit) {
-    // Winter: snow settles on each card's top edge (app-common; outside the card's clip, a drift of its own per recipe).
     Surface(
-        onClick = tapped { onClick() }, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer,
+        onClick = tapped { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        // The winter theme's snow settles on each card, its own drift per recipe.
         modifier = Modifier.snowCap(16.dp, seed = r.id.hashCode()),
     ) {
         Column {

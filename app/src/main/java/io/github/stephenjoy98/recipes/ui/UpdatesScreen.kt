@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.haptics.ProgressHaptics
 import io.github.stephenjoy98.common.changelog.UpdateNotes
 import io.github.stephenjoy98.common.haptics.*
 import android.content.Intent
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -101,11 +101,6 @@ fun updateStatus(): String {
     }
 }
 
-/** A release's notes for the screen: headings without their "###", the build marker left out. */
-/** A release's notes as markdown for app-common's [UpdateNotes], without the build marker comments. */
-internal fun notesMarkdown(r: Updater.Release): String =
-    r.notes.lines().filterNot { it.startsWith("<!--") }.joinToString("\n").trim()
-
 /**
  * READY once, when an update that downloaded by itself becomes ready while this is on screen (not when it was ready
  * already as the page opened).
@@ -169,8 +164,7 @@ fun UpdatesScreen(onBack: () -> Unit) {
                     if (release != null && release.notes.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
                         Text("What's new in ${release.label}", style = MaterialTheme.typography.titleSmall)
-                        Spacer(Modifier.height(8.dp))
-                        UpdateNotes(notesMarkdown(release), maxHeight = 220.dp)
+                        UpdateNotes(release.notes, Modifier.padding(top = 8.dp))
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -262,7 +256,7 @@ fun UpdatesScreen(onBack: () -> Unit) {
 }
 
 /**
- * Offers a newer version with its notes in a sheet that slides up on the recipes library ([onHome]) once per app
+ * Offers a newer version with its notes in a sheet that slides up on the contacts list ([onHome]) once per app
  * session. Nothing is downloaded until you tap "Update now"; Later slides it away until the app is next opened.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -282,7 +276,7 @@ fun UpdateSheet(onHome: Boolean) {
         if (offered != null && onHome && !UpdatePrompt.offeredThisSession) {
             UpdatePrompt.offeredThisSession = true
             open = true
-            // An update that downloaded by itself is ready: its prompt appears.
+            // An update that downloaded by itself is ready: its prompt appears (READY).
             if (state is Updater.State.Ready) Haptics.play(context, Haptic.READY)
         }
     }
@@ -329,8 +323,7 @@ fun UpdateSheet(onHome: Boolean) {
                 else -> Unit
             }
             Text("What's new", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(8.dp))
-            UpdateNotes(notesMarkdown(release), maxHeight = 320.dp)
+            UpdateNotes(release.notes, Modifier.padding(top = 8.dp), maxHeight = 320.dp)
             Spacer(Modifier.height(20.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = tapped { close() }, modifier = Modifier.weight(1f).height(48.dp)) { Text(if (updating) "Hide" else "Later") }

@@ -8,13 +8,14 @@ Everything that changes in Cookbook Recipes, newest first. The format follows
 
 ### Changed
 
-- **A new version's notes sit in a box of their own** on the Updates page and in the update sheet, with headings and
-  bullets, and a scrollbar when they're long.
-- **You can feel more of what happens**: ticks while an update downloads and while a recipe is being read, a buzz when an
-  update that downloaded by itself is ready, a tick for each picture you swipe to, and ticking an ingredient or a step
-  feels like a switch going on or off.
-- **Winter**: snow settles on the recipe cards too, follows the way you tilt your phone, and slides off the cards when
-  you tip it past 60°.
+- **A new version's notes sit in a box of their own** on the Updates page and in the update card: a little lighter than the
+  card, with headings and bullets, and a scrollbar when they're long.
+- **Snow settles on your recipe cards** too, each its own drift, and it now follows the phone: tilt it and the snow drifts
+  that way; past 60° part of it slides off the card and part falls.
+- **Vibration, by Google's guides**: good news rises (saved, backed up), and nothing buzzes on phones that can only buzz.
+  Ticking off ingredients clicks a little firmer each time, with a flourish when the last one is ticked. The servings
+  buttons tick like a dial and knock at the end. Downloading an update ticks at each tenth, and reading a recipe ticks softly
+  while it works.
 
 ## [1.6.2] - 2026-12-28
 

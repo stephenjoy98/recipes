@@ -10,8 +10,8 @@ every release (once the app exists).
 shared links, PDFs, photos and screenshots, or typed in. Same owner and the **same rules as `stephenjoy98/heat-map`
 and `stephenjoy98/mycopi`** (the user asked for that on 2026-12-11): mockup first, before/after pictures, SemVer,
 beta/stable CI, wide dialogs, Material icons (no emoji), the shared theme, the shared About page and apps list.
-Since 2026-12-13 the shared rules and code live in **app-common** (the `app-common/` submodule): read its CLAUDE.md,
-README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where notes disagree, the newest dated one counts.
+Read heat-map's CLAUDE.md ("Workflow rules", "About page", "Same theme in every app", "How to work in this
+environment", "Versioning", "User preferences and style") and Mycopi's for the details; copy code from them.
 
 - Owner: **@stephenjoy98** (GitHub), based in Canada. Licence: **GPL-3.0-or-later** (LICENSE + NOTICE with heat-map's
   section 7 exception for linking Google Play services, Firebase, ML Kit and Google Identity).
@@ -19,7 +19,7 @@ README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where not
   (set by the user, 2026-12-12). If a session is assigned another work branch, branch from the latest `main` and open a PR into `main`.
   Commit messages end with the Co-Authored-By / Claude-Session trailers from the session's system reminder. No model
   names in commits or code.
-- App name **Cookbook Recipes** (user, 2026-12-12). Package `io.github.stephenjoy98.recipes`, single `app`
+- App name **Cookbook Recipes** (user, 2026-12-12). Planned package `io.github.stephenjoy98.recipes`, single `app`
   module, APK asset `cookbook-recipes-X.Y.Z.apk`. **Not in app-common's apps list**:
   the user took it out while it's work in progress (2026-12-27); don't add it back until they say so.
 - Toolchain (same as heat-map/Mycopi): Kotlin 2.2.21, AGP 8.13.0, Gradle 8.14.3, compileSdk 36, targetSdk 35,
@@ -65,8 +65,10 @@ README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where not
   {r, f, n, of, d: Blob}), `SyncWorker`. Rules in `firestore.rules` (owner only).
 - `ui/`: `MainActivity` (stack navigation with `Page`, share-intent parsing → `ImportRequest`, `Drafts`),
   `LibraryScreen`, `EditScreen`, `RecipeScreen`, `OriginalScreen` (WebView with JS off / PDF pages / pictures),
-  `BackupScreen`, `SettingsScreen`, plus the shared `AboutScreen`, `UpdatesScreen`, `Theme`, `Common` from Mycopi.
-- `update/`: the self-updater (from Mycopi). The apps list and the changelog parser are app-common's now (1.4.0).
+  `BackupScreen` and `SettingsScreen` (app-common's `BackupPage`, `AccountPage`, `SettingsTree`), `AboutScreen`,
+  `UpdatesScreen`, a thin `Theme` and `Common` (small helpers).
+- `update/`: the self-updater, copied from Mycopi. The apps list and the changelog parser now come from app-common
+  (`apps/`, `changelog/`); this app's own copies are gone (`data/Changelog.kt` since 1.4.0).
 - Tests: `app/src/test/.../ParsersTest.kt` (JSON-LD, page text, OCR text, quantities, entities).
 - **Fast CI and progress in chat (user, 2026-12-24: "Apply the same CI setup to all other apps and all chats in the
   future")**: the workflow follows app-common's `docs/CI.md`: `build` (debug only on branches, release too on main) ‖
@@ -74,15 +76,15 @@ README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where not
   <out> <suite>`, `all` runs every one) on a cached emulator snapshot → `screenshots` merges them onto ci-screenshots
   (steps.txt has a section per suite); `publish` on main after build + unit-tests. Docs-only pushes skip the emulator,
   a newer push cancels an older branch run, gradle.properties turns on the build and configuration caches. New taps go
-  in the suite they belong to. One `emulator` job (`emulator-passed`) stands for the whole matrix, as main's
-  protection rule asks (1.6.1).
-- **Progress in chat (user, 2026-12-28; replaces the 16-block bar)**: every update starts with a bar of 20 blocks in
-  backticks, the percentage, the time left and when it will be done in the user's time zone (America/Vancouver, never
-  UTC), then a line per step: `▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱` 57% · about 4 min left (done ~8:31 AM). CI:
-  `TZ=America/Vancouver python3 -I app-common/tools/ci_progress.py stephenjoy98/recipes <commit or branch>`.
-- CI: `.github/workflows/android.yml` (app-common's `docs/CI.md` layout, plus "Add Firebase config");
-  `tools/emulator-smoke.sh` suites `recipe` (share a text recipe, save it, scale, steps) and `app` (Add sheet, search,
-  Settings, Backup, Updates, About).
+  in the suite they belong to. One check named `emulator` (`emulator-passed`) stands for the whole matrix, as main's
+  protection rule asks (app-common docs/CI.md, 2026-12-27).
+- **Progress in chat (user, 2026-12-24; 20 blocks and the finish time, 2026-12-28)**: every progress update starts with a
+  bar of 20 blocks (5% each) in backticks, the percentage, the time left and when it will be done, in the owner's
+  time zone (America/Vancouver, never UTC), then a line per job (✓ done, … running, ✗ failed):
+  `▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱` 57% · about 4 min left (done ~8:31 AM). It replaces the old 16-block bar. CI:
+  `TZ=America/Vancouver python3 -I app-common/tools/ci_progress.py <owner/repo> <commit or branch>`; other work: estimate.
+- CI: `.github/workflows/android.yml` (Mycopi's, plus "Add Firebase config"); `tools/emulator-smoke.sh` shares a
+  text recipe, saves it and taps through every page.
 
 ## Firebase (new project for this app, user 2026-12-12)
 
@@ -138,7 +140,20 @@ README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where not
 - **Haptics** (user, 2026-12-15: "different type of actions must have different haptic feel"): app-common's engine,
   `tapped { }` / `tapped(Haptic.X) { }` / `switched { }` on every control, `Haptics.play(Haptic.X)` for outcomes
   (CONFIRM saved/backed up, REJECT failed/deleted, WARNING before a destructive question, DONE import read); never
-  wrap `SettingRow`/About parts (they buzz already).
+  wrap `SettingRow`/About parts/the dock (they buzz already). No Vibration switch (user, 2026-12-23); it follows the
+  phone's touch feedback. **By Google's guides (user, 2026-12-28)**: which kind when is app-common's `docs/HAPTICS.md`;
+  read it before adding a control (`STEP`/`EDGE` with `slid`/`rememberNotches` for drags and steppers, `GRAB`/`DROP`,
+  `Haptics.toward` for a set filling up). Click handlers are lambdas: `tapped { save() }`, never `tapped(onClick = ::save)`.
+- **Progress haptics (user, 2026-12-18)**: next to every indicator that shows work happening (download, backup,
+  import), `ProgressHaptics(fraction)` for a determinate one, `IndeterminateHaptics()` for a spinner.
+- **Text boxes (user, 2026-12-28)**: app-common's `AppTextField` for every text box, `SearchField` for every search bar;
+  never a bare `OutlinedTextField` (here since 1.6.2).
+- **Update notes (user, 2026-12-28)**: a new version's notes on the Updates page and the update sheet go in app-common's
+  `UpdateNotes(markdown)` (a lighter box that scrolls, with a scrollbar), mockup there in `docs/design/update-notes.png`.
+- **1.7.0 (owner, 2026-12-28: "Do as you please and finish everything")**: app-common at 2d4e7b8; `UpdateNotes` in
+  `UpdatesScreen` (page and sheet, `notesText` gone); `ProgressHaptics` by both download bars, `IndeterminateHaptics` in
+  `ReadingDialog`; `snowCap` on the library's `RecipeCard`; servings ± play `STEP` (`EDGE` at 1 and 200); ingredient ticks
+  `Haptics.toward` (DONE when all are ticked), untick `OFF`.
 
 ## M3 Expressive (user, 2026-12-15: "All UI, UX and animations follow M3 Expressive", in every app)
 
@@ -151,28 +166,15 @@ README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where not
 - **1.4.0 (owner, 2026-12-22, mockup approved in Waypoint `docs/design/dock-everywhere-mockup.png`)**: app-common's
   `AppDock` (Recipes · Settings; home always left, Settings always right, the rest is this app's), shown on the first page and
   on Settings; the top bar's gear is gone. What's new is app-common's short `WhatsNewSheet` (`changelog/`, this app's
-  own `data/Changelog.kt` removed). Winter theme: `ProvideSnow` in the theme, `Snowfall()` over the app,
-  `winterTile()` in Settings → Look.
+  own `data/Changelog.kt` removed). Winter theme: `ProvideSnow` comes with `AppTheme`, the Winter switch with
+  `lookTiles` (Settings → Look and feel); the app only puts `Snowfall()` over its pages, `snowCap` on cards it draws
+  itself and `snowRoom()` above the first card of a page that scrolls. Since 2026-12-28 the snow follows the phone's
+  tilt and slides off past 60° (all in app-common's `winter/`).
 - **1.5.0, the settings tree (user, 2026-12-23: "Build the settings tree as you suggested, have the same sequence, settings
   names and icons")**: app-common's `SettingsTree`, mockups there in `docs/design/settings-tree-1.png` and `-2.png`. New
   settings go inside a section's page, never on the first one.
 - **1.6.0 (user, 2026-12-23)**: no Vibration switch in Look and feel any more ("Remove the vibration buttons"); the buzzing stays and
   follows the phone's touch feedback. The account's page and Backup are app-common's `AccountPage` and `BackupPage`
   (`settings/BackupParts.kt`), mockup there in `docs/design/account-and-backup.png`: change their look there, for every app.
-
-## Shared rules added 2026-12-28 (app-common)
-
-- **Text boxes** (1.6.2): app-common's `AppTextField` for every text box and `SearchField` for the search bar, never a bare
-  `OutlinedTextField`.
-- **Haptics by Google's guides**: read app-common's `docs/HAPTICS.md` before adding a control (STEP/EDGE for drags, `slid`
-  on every slider, GRAB/DROP, rising CONFIRM and DONE). Progress indicators that show something happening get
-  `ProgressHaptics(fraction)` or `IndeterminateHaptics()`; READY when a downloaded update is ready.
-- **Click handlers are lambdas**: `tapped { save() }`, never `tapped(onClick = ::save)` or `onX = ::localFun`.
-- **Update notes**: app-common's `UpdateNotes(markdown)` in place of `Text(notesText(release), …)` on the Updates page and
-  the update sheet.
-- **1.7.0 (user, 2026-12-28: "Yes to all")**: app-common at 2d4e7b8; `UpdateNotes` on the Updates page and update sheet
-  (`notesMarkdown` strips the build marker); `ProgressHaptics` by both download bars, `IndeterminateHaptics` in
-  `ReadingDialog`, READY when a downloaded update is ready (`ReadyHaptic`, and when the sheet offers it); every page
-  callback in `MainActivity` is a lambda; ingredient and step ticks ON/OFF, SELECT per picture swiped to, REJECT for
-  removing a picture; `snowCap` on recipe cards. The reading spinner stays a plain spinner: app-common's
-  `WavyCircularProgress` needs an amount, and reading has none.
+- **Foldables and tablets, later (user, 2026-12-22)**: not started. Until then: no locked orientation, no sizes taken
+  from one phone's screen, pages that keep their state when the window changes size. The shared parts will be in app-common.

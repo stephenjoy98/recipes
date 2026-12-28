@@ -34,12 +34,12 @@ submodule here.
 
 Haptics: app-common's `haptics` package. Buttons use `onClick = tapped { … }` (TAP; `tapped(Haptic.SELECT)` for chips
 and radio rows; `tapped(Haptic.WARNING)` for what opens Delete, `tapped(Haptic.REJECT)` for Delete and Discard),
-`TipIconButton(…, kind = …)` (favourite: ON/OFF), ticked ingredients and steps `tapped(ON/OFF)`, removing a picture
-REJECT, a recipe picture swiped to SELECT, outcomes `Haptics.play(…)` (save and backup/restore CONFIRM, failures
-REJECT, an import that finished reading DONE). Progress: `ProgressHaptics` by the update download bars,
-`IndeterminateHaptics` in the reading dialog, READY when a downloaded update is ready. `SettingRow` and the About parts
-buzz by themselves. There's no switch: it follows the phone's touch feedback setting. Which kind when: app-common's
-`docs/HAPTICS.md`. Click handlers are lambdas (`tapped { save() }`), never `::localFun`.
+`TipIconButton(…, kind = …)` (favourite: ON/OFF), tick boxes `switched { … }`, outcomes `Haptics.play(…)` (save and
+backup/restore CONFIRM, failures REJECT, an import that finished reading DONE). `SettingRow` and the About parts buzz
+by themselves. There's no switch: it follows the phone's touch feedback setting. Since 1.7.0, by app-common's
+`docs/HAPTICS.md`: the servings buttons play `STEP` (`EDGE` at their ends), ticking an ingredient `Haptics.toward(done,
+of)` (DONE for the last), unticking `OFF`; `ProgressHaptics` beside the update download bars and `IndeterminateHaptics`
+in `ReadingDialog`.
 
 ## Saving a recipe
 
@@ -84,7 +84,8 @@ The first page and Settings share app-common's `AppDock` (home tab on the left, 
 app), drawn by `MainActivity` over the page stack; pages leave `LocalDockInset` free at the bottom. What's new after
 an update is app-common's short `WhatsNewSheet`, reading the bundled CHANGELOG.md with app-common's `Changelog`.
 The winter theme is app-common's `winter` package: `ProvideSnow` in the theme, `Snowfall()` over the app and
-`winterTile()` in Settings → Look and feel.
+the Winter switch in Settings → Look and feel; `RecipeCard` carries its own `snowCap` (seeded by the recipe's id).
+A new version's notes (Updates page and update sheet) are app-common's `UpdateNotes` (1.7.0).
 
 ## Settings as a tree
 
