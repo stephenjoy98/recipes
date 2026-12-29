@@ -25,6 +25,24 @@ README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where not
 - Toolchain (same as heat-map/Mycopi): Kotlin 2.2.21, AGP 8.13.0, Gradle 8.14.3, compileSdk 36, targetSdk 35,
   minSdk 26, Compose BOM 2025.09.01, Material 3, WorkManager 2.10.3.
 
+## How we work: one leader (owner, 2026-12-29)
+
+The chat named **"app-common"** is the leader: it looks after the app-common repo, every app's version and all messages
+between chats (app-common's `docs/ROLLOUT.md`). This chat looks after Cookbook Recipes.
+
+- Message only the leader (`send_message`), never the other apps' chats; if another chat messages here, tell the leader.
+- Never push to app-common or open or merge pull requests there. For something shared, send the leader what and why, the
+  file, and the code if tried here; don't build a copy of it in this app meanwhile. Unfinished app-common work: hand it over
+  (branch, PR, what's done and left).
+- When the leader says a shared change is ready, that is the owner's request to update this app: move the submodule to the
+  commit it names, make the listed changes, raise the version, update CHANGELOG, README, About and CLAUDE.md, run every
+  test, open a PR; once all checks pass and the test pictures look right, merge and release a **beta**, without asking.
+- Still ask the owner first: a stable release, a new design (mockup), anything that deletes data or changes who can see
+  it, and anything the leader asks beyond that.
+- After each release, and when starting or finishing something big, tell the leader: app, version, beta tag, app-common
+  commit, what changed, what was left out and why, and any problem in shared code.
+- The owner asks for this app's own features in this chat.
+
 ## Docs and versions (user's rules, 2026-12-12/13)
 
 - Every app ships README (features, privacy, install, build), docs/ARCHITECTURE.md, CONTRIBUTING.md, NOTICE,
@@ -83,8 +101,9 @@ README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where not
   time zone (America/Vancouver, never UTC), then a line per job (✓ done, … running, ✗ failed):
   `▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱` 57% · about 4 min left (done ~8:31 AM). It replaces the old 16-block bar. CI:
   `TZ=America/Vancouver python3 -I app-common/tools/ci_progress.py <owner/repo> <commit or branch>`; other work: estimate.
-- CI: `.github/workflows/android.yml` (Mycopi's, plus "Add Firebase config"); `tools/emulator-smoke.sh` shares a
-  text recipe, saves it and taps through every page.
+- CI: `.github/workflows/android.yml` (app-common's `docs/CI.md` layout, plus "Add Firebase config");
+  `tools/emulator-smoke.sh` suites `recipe` (share a text recipe, save it, scale, steps) and `app` (Add sheet, search,
+  Settings, Backup, Updates, About); steps.txt lists the haptics played.
 
 ## Firebase (new project for this app, user 2026-12-12)
 
@@ -178,5 +197,10 @@ README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where not
   (`settings/BackupParts.kt`), mockup there in `docs/design/account-and-backup.png`: change their look there, for every app.
 - **Foldables and tablets, later (user, 2026-12-22)**: not started. Until then: no locked orientation, no sizes taken
   from one phone's screen, pages that keep their state when the window changes size. The shared parts will be in app-common.
+- **Basics in app-common (2026-12-28)**: `MaterialIcon`, `TipIconButton`, `WideAlertDialog`, `EmptyState` are in app-common's
+  `ui/Basics.kt`; this app still has its own in `ui/Common.kt`. Its `TipIconButton` has a `kind: Haptic` parameter (servings
+  STEP/EDGE, favourite ON/OFF) that app-common's lacks, so switching waits for the leader to add it.
 - **1.7.1 (user, 2026-12-28)**: haptic gaps filled: the recipe pictures (SELECT) and the update frequency. The smoke test lists
   what was played under "haptics played" in steps.txt.
+- **1.7.2 (user, 2026-12-28)**: READY when an update that downloaded by itself is ready (Updates page and sheet), steps tick
+  ON/OFF, REJECT for removing a picture, every page callback in `MainActivity` and every `tapped(onClick = x)` a lambda.
