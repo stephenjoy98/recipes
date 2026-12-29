@@ -118,6 +118,23 @@ README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where not
   Spark plan: 1 GiB Firestore storage. Needs a Firebase project (the user creates it and adds the
   `GOOGLE_SERVICES_JSON` secret to this repo) with Google sign-in enabled and the app's SHA-1 registered.
 
+## How we work: one leader (owner, 2026-12-29)
+
+- The chat named "app-common" is the **leader**: it looks after the app-common repo, every app's version and all messages
+  between chats (app-common `docs/ROLLOUT.md`; `python3 -I app-common/tools/app_versions.py` shows where each app stands).
+- Message only the leader (`send_message`), never another app's chat; if another chat writes here, tell the leader.
+- Never push to app-common or open or merge pull requests there. Something shared to add, change or fix: send the leader
+  what and why, the file, and the code if tried here. Don't build a copy in this app meanwhile. Hand over any unfinished
+  app-common work (branch, pull request, what's done and left).
+- When the leader says a shared change is ready, that counts as the owner's request to update this app: move the submodule to
+  the commit it names, make the listed changes, bump the version, update CHANGELOG, README, About and CLAUDE.md, run every
+  test, open a pull request; when all checks pass and the test pictures look right, merge and release as a **beta**.
+- Ask the owner first for: a stable release, a new design (mockup), anything that deletes data or changes who can see it, and
+  anything the leader asks beyond that.
+- After each release, and when starting or finishing something big, tell the leader: app, version, beta tag, app-common
+  commit, what changed, what was left out and why, any problem in shared code.
+- This chat still owns this app's own features, asked for here by the owner.
+
 ## Shared code: app-common (user's request, 2026-12-13)
 
 - **https://github.com/stephenjoy98/app-common** (public) holds everything the apps share, so one change reaches every
@@ -131,9 +148,8 @@ README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where not
   `android.nonTransitiveRClass=false` so app code keeps writing `R.drawable.ic_*`. CI checks it out with
   `submodules: recursive`; Dependabot (`gitsubmodule`) opens a PR when it moves. Clone with `--recurse-submodules` or
   run `git submodule update --init`.
-- Change shared things **in app-common** (never fork a copy into an app): edit, build, push its `main`, then in each
-  app `git submodule update --remote app-common`, build, commit (version + CHANGELOG if people will see it). Keep its
-  API stable (new parameters get defaults). The app keeps only its own bits: a thin `ui/Theme.kt` that feeds its prefs
+- Shared things change **in app-common** (never fork a copy into an app), but **this chat doesn't change app-common
+  itself**: see "How we work: one leader" below. Keep its API stable (new parameters get defaults). The app keeps only its own bits: a thin `ui/Theme.kt` that feeds its prefs
   to `AppTheme`, its About text, `FEATURES` and `LIBRARIES`. Rules still apply: settings rows are tiles (outer corners
   24 dp expressive / 16 dp, inner 4 dp, 2 dp gaps), a new feature's tile is highlighted with a NEW badge until people
   have tried it, theme buttons Light · Dark · System.
@@ -180,3 +196,8 @@ README.md and docs/ (CI.md, HAPTICS.md) first, from its latest `main`; where not
   from one phone's screen, pages that keep their state when the window changes size. The shared parts will be in app-common.
 - **1.7.1 (user, 2026-12-28)**: haptic gaps filled: the recipe pictures (SELECT) and the update frequency. The smoke test lists
   what was played under "haptics played" in steps.txt.
+- **Basics (app-common 57f930a, 2026-12-28)**: `MaterialIcon`, `TipIconButton`, `WideAlertDialog`, `EmptyState` are in
+  app-common's `ui/Basics.kt`; this app still has its own in `ui/Common.kt` (its copy wins until deleted). Switching waits for
+  app-common's `TipIconButton` to take a haptic `kind` (favourite ON/OFF, servings STEP/EDGE use it here): asked of the leader.
+- A settings row that opens a question that can't be undone buzzes with `SettingRow(…, feel = Haptic.WARNING)`, not a second
+  buzz in its `onClick` (app-common, 2026-12-28).
