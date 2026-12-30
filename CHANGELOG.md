@@ -4,6 +4,17 @@ Everything that changes in Cookbook Recipes, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.7.3] - 2026-12-29
+
+### Fixed
+
+- A tap right after going back no longer presses something on the page you just left.
+- The search box lets go when the keyboard is hidden, so the keyboard doesn't come back by itself.
+
+### Changed
+
+- The bottom bar's tabs get narrower on narrow screens so they always fit.
+
 ## [1.7.2] - 2026-12-28
 
 ### Changed

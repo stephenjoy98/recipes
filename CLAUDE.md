@@ -47,7 +47,7 @@ between chats (app-common's `docs/ROLLOUT.md`). This chat looks after Cookbook R
 
 - Every app ships README (features, privacy, install, build), docs/ARCHITECTURE.md, CONTRIBUTING.md, NOTICE,
   THIRD_PARTY_NOTICES.md and KDoc on public code; keep them true with every release (added here in 1.1.0).
-- Version only in `gradle.properties` → `appVersion` (currently **1.7.2**); versionCode = MAJOR*10000 + MINOR*100 +
+- Version only in `gradle.properties` → `appVersion` (currently **1.7.3**); versionCode = MAJOR*10000 + MINOR*100 +
   PATCH; the build fails without a `## [x.y.z]` CHANGELOG entry. Keep README, THIRD_PARTY_NOTICES and About `FEATURES`
   in sync. Before/after pictures of visible changes in `docs/screenshots/<x.y.z>/`.
 
@@ -197,10 +197,14 @@ between chats (app-common's `docs/ROLLOUT.md`). This chat looks after Cookbook R
   (`settings/BackupParts.kt`), mockup there in `docs/design/account-and-backup.png`: change their look there, for every app.
 - **Foldables and tablets, later (user, 2026-12-22)**: not started. Until then: no locked orientation, no sizes taken
   from one phone's screen, pages that keep their state when the window changes size. The shared parts will be in app-common.
-- **Basics in app-common (2026-12-28)**: `MaterialIcon`, `TipIconButton`, `WideAlertDialog`, `EmptyState` are in app-common's
-  `ui/Basics.kt`; this app still has its own in `ui/Common.kt`. Its `TipIconButton` has a `kind: Haptic` parameter (servings
-  STEP/EDGE, favourite ON/OFF) that app-common's lacks, so switching waits for the leader to add it.
+- **Basics from app-common (since 1.7.3)**: `MaterialIcon`, `TipIconButton` (with `kind`), `BackButton`, `PageScaffold`,
+  `WideAlertDialog`, `SectionHeader`, `EmptyState` come from app-common's `ui/Basics.kt` (`import io.github.stephenjoy98.common.ui.*`);
+  `ui/Common.kt` keeps only `RecipeImage` and `ReadingDialog`. Don't add copies back.
 - **1.7.1 (user, 2026-12-28)**: haptic gaps filled: the recipe pictures (SELECT) and the update frequency. The smoke test lists
   what was played under "haptics played" in steps.txt.
 - **1.7.2 (user, 2026-12-28)**: READY when an update that downloaded by itself is ready (Updates page and sheet), steps tick
   ON/OFF, REJECT for removing a picture, every page callback in `MainActivity` and every `tapped(onClick = x)` a lambda.
+- **1.7.3 (leader, owner-approved beta, 2026-12-29)**: app-common at eb9a4e0: a page that's leaving takes no touches (taps
+  within the back animation went to the page just left), the search box lets go of focus with the keyboard, the dock shrinks
+  to fit, basics from app-common. The `app` smoke suite checks it: animations 5x, Back then a tap on the Winter switch 0.3 s
+  later, which must not change; and goes back again if the first Back after saving left it on the recipe page.

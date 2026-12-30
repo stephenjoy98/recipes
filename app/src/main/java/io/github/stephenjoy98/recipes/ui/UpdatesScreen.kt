@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.ui.*
+
 import io.github.stephenjoy98.common.haptics.ProgressHaptics
 import io.github.stephenjoy98.common.changelog.UpdateNotes
 import io.github.stephenjoy98.common.haptics.*

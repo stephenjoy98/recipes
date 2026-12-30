@@ -54,60 +54,8 @@ import androidx.compose.ui.layout.ContentScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import io.github.stephenjoy98.common.ui.*
 import io.github.stephenjoy98.common.ui.SwipeSnackbarHost
-
-/** A Material icon from res/drawable (vector drawables made by tools/make_icons.py). */
-@Composable
-fun MaterialIcon(@DrawableRes res: Int, contentDescription: String?, modifier: Modifier = Modifier, tint: Color? = null) {
-    if (tint != null) Icon(painterResource(res), contentDescription, modifier, tint)
-    else Icon(painterResource(res), contentDescription, modifier)
-}
-
-/** An icon button with a long-press tooltip showing its label; it buzzes [kind] (app-common haptics) when tapped. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun TipIconButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, kind: Haptic = Haptic.TAP) {
-    // The outer Box carries layout modifiers so alignment inside a parent Box still works.
-    Box(modifier) {
-        TooltipBox(
-            positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-            tooltip = { PlainTooltip { Text(label) } },
-            state = rememberTooltipState(),
-        ) {
-            IconButton(onClick = tapped(kind, onClick), enabled = enabled) { MaterialIcon(icon, label) }
-        }
-    }
-}
-
-@Composable
-fun BackButton(onBack: () -> Unit) = TipIconButton(R.drawable.ic_arrow_back, stringResource(R.string.back), onBack)
-
-/** A page with a large collapsing title and a back button. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun PageScaffold(
-    title: String,
-    onBack: () -> Unit,
-    snackbar: SnackbarHostState? = null,
-    navIcon: @Composable () -> Unit = { BackButton(onBack) },
-    actions: @Composable () -> Unit = {},
-    content: @Composable (PaddingValues) -> Unit,
-) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
-        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
-        topBar = {
-            LargeTopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = navIcon,
-                actions = { actions() },
-                scrollBehavior = scroll,
-            )
-        },
-        snackbarHost = { if (snackbar != null) SwipeSnackbarHost(snackbar) },
-        content = content,
-    )
-}
 
 /** A picture from the phone, decoded in the background and cropped to fill; a quiet placeholder until then. */
 @Composable
@@ -146,56 +94,4 @@ fun ReadingDialog(message: String, onCancel: () -> Unit) {
             }
         },
     )
-}
-
-/** A wide AlertDialog: every pop-up in the app is wide (heat-map rule). */
-@Composable
-fun WideAlertDialog(
-    onDismiss: () -> Unit,
-    title: String,
-    confirm: @Composable () -> Unit,
-    dismiss: (@Composable () -> Unit)? = null,
-    text: @Composable (() -> Unit)? = null,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        title = { Text(title) },
-        text = text,
-        confirmButton = confirm,
-        dismissButton = dismiss,
-    )
-}
-
-/** A section heading in lists and settings. */
-@Composable
-fun SectionHeader(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 6.dp),
-    )
-}
-
-/** A centred message with an icon, for empty lists and permission prompts. */
-@Composable
-fun EmptyState(@DrawableRes icon: Int, title: String, body: String, modifier: Modifier = Modifier, action: @Composable ColumnScope.() -> Unit = {}) {
-    Column(
-        modifier.fillMaxSize().padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-    ) {
-        MaterialIcon(icon, null, Modifier.size(48.dp), MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 16.dp))
-        Text(
-            body,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
-        action()
-    }
 }
