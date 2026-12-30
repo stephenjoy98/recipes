@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.localization.LocalizationTiles
 import io.github.stephenjoy98.common.ui.*
 
 import androidx.compose.foundation.layout.Column
@@ -44,7 +45,7 @@ fun SettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             SettingsTree(
                 "Cookbook Recipes", BuildConfig.VERSION_NAME, updateStatus(), updateWaiting(),
-                onLook = { open(Page.Look) }, onUpdates = { open(Page.Updates) }, onAbout = { open(Page.About) },
+                onLook = { open(Page.Look) }, onLocalization = { open(Page.Localization) }, onUpdates = { open(Page.Updates) }, onAbout = { open(Page.About) },
                 account = {
                     val u = user
                     if (u != null) SignedInRow(u.displayName, u.email, u.photoUrl?.toString(), "Backup") { open(Page.Account) }
@@ -78,6 +79,12 @@ fun LookScreen(onBack: () -> Unit) = SettingsPage("Look and feel", onBack) {
             wallpaper, Prefs::setDynamicColor, expressive, Prefs::setExpressive,
         )
     }
+}
+
+/** Localization: how dates are written, and whether my other apps have the same (app-common). */
+@Composable
+fun LocalizationScreen(onBack: () -> Unit) = SettingsPage("Localization", onBack) {
+    LocalizationTiles("Cookbook Recipes")
 }
 
 /** The account: who's signed in, and all that comes with it. app-common's page, the same in every app. */

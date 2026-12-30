@@ -21,7 +21,9 @@ with Firebase.
   look as the owner's other apps.
 - Updates itself from GitHub releases (stable, new features only, or beta), with the new version's notes in a box that scrolls; About lists the owner's other apps.
 - **Settings**: one short page of sections, each with a page of its own, in the same order in all my apps: your account
-  (backup, sign out), Look and feel, Updates, About.
+  (backup, sign out), Look and feel, Localization, Updates, About.
+- **Localization**: how dates are written (2028-01-31, 31 Jan, 2028 and four more), the same in all my apps on the
+  phone if you like.
 - **Dock**: a floating dock at the bottom, the same in all my apps: Recipes · Settings.
 - **Winter**: from December to February snow falls over the pages and settles on the cards, your recipe cards
   too, and slides off when you tilt the phone (Settings → Look and feel → Winter turns it off or on).
@@ -33,6 +35,9 @@ Your recipes stay on your phone. Things leave it only when:
 - you turn on **Backup**: recipes (and, if you choose, their pictures and originals) go to your own Google account's
   Firebase storage, readable only by you;
 - the app **checks for updates** or lists **other apps** on About: it reads public files from GitHub.
+
+With **Same in all my apps** on (Settings → Localization), the date format you chose can be read by other apps on this
+phone, so my other apps can use the same one. That is all it shares: nothing about your recipes or your account.
 Text in photos, screenshots and PDFs is read on the phone (ML Kit, on-device); nothing is sent for that.
 
 ## Install

@@ -71,6 +71,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
+import io.github.stephenjoy98.common.sharing.SharedSettings
 
 /** The pages above the recipes list. */
 sealed interface Page {
@@ -81,6 +83,7 @@ sealed interface Page {
     data object Settings : Page
     data object Backup : Page
     data object Look : Page
+    data object Localization : Page
     data object Account : Page
     data object About : Page
     data object Changelog : Page
@@ -94,6 +97,7 @@ sealed interface Page {
         Settings -> "settings"
         Backup -> "backup"
         Look -> "look"
+        Localization -> "localization"
         Account -> "account"
         About -> "about"
         Changelog -> "changelog"
@@ -109,6 +113,7 @@ sealed interface Page {
             key == "settings" -> Settings
             key == "backup" -> Backup
             key == "look" -> Look
+            key == "localization" -> Localization
             key == "account" -> Account
             key == "about" -> About
             key == "changelog" -> Changelog
@@ -241,6 +246,8 @@ class MainActivity : ComponentActivity() {
         if (stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > NEW_SESSION_AFTER_MS) UpdatePrompt.offeredThisSession = false
         UpdateWorker.runNow(this)
         SyncWorker.runNow(this)
+        // Settings › Localization: take over a date format chosen in my other apps meanwhile.
+        lifecycleScope.launch { SharedSettings.pull(this@MainActivity) }
     }
 
     override fun onStop() {
@@ -366,6 +373,7 @@ private fun App(requested: String?, shared: ImportRequest?, onHandled: () -> Uni
                             Page.Settings -> SettingsScreen({ pop() }, { open(it) })
                             Page.Backup -> BackupScreen({ pop() })
                             Page.Look -> LookScreen({ pop() })
+                            Page.Localization -> LocalizationScreen({ pop() })
                             Page.Account -> AccountScreen({ pop() }, { open(it) })
                             Page.About -> AboutScreen({ pop() }, { open(it) })
                             Page.Changelog -> ChangelogScreen({ pop() })

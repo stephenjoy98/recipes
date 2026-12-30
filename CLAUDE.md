@@ -47,7 +47,7 @@ between chats (app-common's `docs/ROLLOUT.md`). This chat looks after Cookbook R
 
 - Every app ships README (features, privacy, install, build), docs/ARCHITECTURE.md, CONTRIBUTING.md, NOTICE,
   THIRD_PARTY_NOTICES.md and KDoc on public code; keep them true with every release (added here in 1.1.0).
-- Version only in `gradle.properties` → `appVersion` (currently **1.7.3**); versionCode = MAJOR*10000 + MINOR*100 +
+- Version only in `gradle.properties` → `appVersion` (currently **1.8.0**); versionCode = MAJOR*10000 + MINOR*100 +
   PATCH; the build fails without a `## [x.y.z]` CHANGELOG entry. Keep README, THIRD_PARTY_NOTICES and About `FEATURES`
   in sync. Before/after pictures of visible changes in `docs/screenshots/<x.y.z>/`.
 
@@ -208,3 +208,8 @@ between chats (app-common's `docs/ROLLOUT.md`). This chat looks after Cookbook R
   within the back animation went to the page just left), the search box lets go of focus with the keyboard, the dock shrinks
   to fit, basics from app-common. The `app` smoke suite checks it: animations 5x, Back then a tap on the Winter switch 0.3 s
   later, which must not change; and goes back again if the first Back after saving left it on the recipe page.
+- **1.8.0 (leader, owner-approved beta, 2026-12-30)**: app-common at 4ec5a95. Settings › Localization (`LocalizationScreen`,
+  `Localization.init` in `RecipesApp`, `SharedSettings.pull` in `MainActivity.onStart`, `SharedSettingsProvider` in the manifest);
+  every full date shown through `Dates.show` (`formatPublished`), stored dates stay ISO, "March 2024" stays as it is. Every
+  sheet is `AppSheet`; the update download is `DownloadHaptics` on the page and in the sheet (the app's own READY gone). The
+  `app` suite changes the date format and checks the recipe's "Saved" date follows; `logcat -G 16M`, no old ui.xml.

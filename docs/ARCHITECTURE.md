@@ -87,6 +87,11 @@ The winter theme is app-common's `winter` package: `ProvideSnow` in the theme, `
 the Winter switch in Settings → Look and feel; `RecipeCard` carries its own `snowCap` (seeded by the recipe's id).
 A new version's notes (Updates page and update sheet) are app-common's `UpdateNotes` (1.7.0).
 
+Since 1.8.0 Settings has app-common's Localization page (`LocalizationScreen` in `ui/SettingsScreen.kt`, `LocalizationTiles`):
+`Localization.init` in `RecipesApp`, `SharedSettings.pull` in `MainActivity.onStart`, `SharedSettingsProvider` in the manifest.
+Every full date shown goes through `Dates.show` (`formatPublished` in `ui/EditScreen.kt`); what's stored stays ISO. Every bottom
+sheet is app-common's `AppSheet`, and the update download's feel is `DownloadHaptics` (page and sheet).
+
 Since 1.7.3 the small building blocks (`MaterialIcon`, `TipIconButton`, `BackButton`, `PageScaffold`, `WideAlertDialog`,
 `SectionHeader`, `EmptyState`) are app-common's `ui/Basics.kt`; `ui/Common.kt` keeps only this app's `RecipeImage` and
 `ReadingDialog`.
