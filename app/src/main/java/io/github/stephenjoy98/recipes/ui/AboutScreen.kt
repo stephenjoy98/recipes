@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.recipes.ui
 
+import io.github.stephenjoy98.common.ui.*
+
 import io.github.stephenjoy98.common.changelog.ReleaseNotes
 import io.github.stephenjoy98.common.haptics.*
 import android.content.Intent

@@ -12,7 +12,7 @@ app/src/main/java/io/github/stephenjoy98/recipes/
 ├── cloud/               Optional Firebase backup: FirebaseGate, Account, Backup, SyncWorker
 ├── data/                Prefs (settings) and the changelog parser
 ├── update/              Self-update from GitHub releases
-└── ui/                  Screens; Theme.kt feeds the prefs to app-common's AppTheme
+└── ui/                  Screens; Theme.kt feeds the prefs to app-common's AppTheme; Common.kt only RecipeImage and ReadingDialog
 
 app-common/              Git submodule (https://github.com/stephenjoy98/app-common), Gradle module :common:
                          theme, settings tiles, About parts, apps list, every ic_* icon, shared by all the apps
@@ -86,6 +86,10 @@ an update is app-common's short `WhatsNewSheet`, reading the bundled CHANGELOG.m
 The winter theme is app-common's `winter` package: `ProvideSnow` in the theme, `Snowfall()` over the app and
 the Winter switch in Settings → Look and feel; `RecipeCard` carries its own `snowCap` (seeded by the recipe's id).
 A new version's notes (Updates page and update sheet) are app-common's `UpdateNotes` (1.7.0).
+
+Since 1.7.3 the small building blocks (`MaterialIcon`, `TipIconButton`, `BackButton`, `PageScaffold`, `WideAlertDialog`,
+`SectionHeader`, `EmptyState`) are app-common's `ui/Basics.kt`; `ui/Common.kt` keeps only this app's `RecipeImage` and
+`ReadingDialog`.
 
 ## Settings as a tree
 

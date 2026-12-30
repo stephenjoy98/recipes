@@ -163,6 +163,28 @@ tap_fab() {
     note "tapped Add recipe at $fx $fy"
 }
 
+# Prints true/false: the checked state of the switch on the same row as the text $1 (nothing if there's none).
+checked_near() {
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    python3 -I - "$OUT/.ui.xml" "$1" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+try:
+    nodes = list(ET.parse(sys.argv[1]).getroot().iter("node"))
+except Exception:
+    sys.exit(0)
+box = lambda n: list(map(int, re.findall(r"\d+", n.get("bounds", "0 0 0 0"))))
+label = next((n for n in nodes if n.get("text") == sys.argv[2]), None)
+if label is not None:
+    y = (box(label)[1] + box(label)[3]) // 2
+    for n in nodes:
+        b = box(n)
+        if n.get("checkable") == "true" and b[1] <= y <= b[3]:
+            print(n.get("checked"))
+            break
+PY
+}
+
 # Brings the app back to the front (on the library if it was closed), so one missed tap can't end the run.
 front() {
     adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
@@ -284,6 +306,8 @@ suite_app() {
     sleep 1
     # Menu: Settings (light theme), Backup, About.
     front
+    # In 1.7.1 this back once didn't leave the recipe page (Menu and Backup went missing): go back again if so.
+    if [ -z "$(centre_match desc "Menu")" ]; then note "still on the recipe page after Back; going back again"; back 2; fi
     tap desc "Menu"
     shot 16-menu 1
     tap text "Backup"
@@ -335,6 +359,29 @@ suite_app() {
     tap text "Look and feel"
     tap_scrolling text "Winter"
     shot 91-winter-switched 2
+
+    # A tap right after Back must not reach the page that's leaving (app-common eb9a4e0). Snow is off now, so the tree
+    # can be read. Animations 5x slower, then Back and a tap on the Winter switch 0.3 s later, in one adb call.
+    before=$(checked_near "Winter")
+    read -r wx wy <<< "$(centre_of "Winter")"
+    if [ -n "$before" ] && [ -n "${wx:-}" ]; then
+        adb shell settings put global animator_duration_scale 5
+        adb shell "input keyevent KEYCODE_BACK; sleep 0.3; input tap $wx $wy"
+        sleep 5
+        adb shell settings put global animator_duration_scale 1
+        adb shell am force-stop "$PKG"; sleep 1
+        front
+        tap desc "Settings"
+        tap text "Look and feel"
+        sleep 2
+        after=$(checked_near "Winter")
+        if [ "$after" = "$before" ]; then note "tap after Back: Winter stayed $before (passed)"
+        else note "TAP AFTER BACK FAILED: Winter went from $before to $after"; fi
+        shot 91b-tap-after-back 1
+    else
+        note "MISSING Winter switch for the tap-after-Back check"
+    fi
+
     tap_scrolling text "Winter"
     shot 92-winter-back 2
     adb shell am force-stop "$PKG"; sleep 1
