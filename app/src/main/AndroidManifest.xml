@@ -66,5 +66,14 @@
         <receiver
             android:name=".update.InstallReceiver"
             android:exported="false" />
+        <!-- Settings › Localization (app-common): lets my other apps read the date format chosen here; nothing personal. -->
+        <provider
+            android:name="io.github.stephenjoy98.common.sharing.SharedSettingsProvider"
+            android:authorities="${applicationId}.shared"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.github.stephenjoy98.SHARED_SETTINGS" />
+            </intent-filter>
+        </provider>
     </application>
 </manifest>

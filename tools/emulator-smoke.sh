@@ -98,6 +98,7 @@ back() { adb shell input keyevent KEYCODE_BACK; sleep "${1:-1}"; }
 
 # Prints "x y" for the centre of the first element whose text is exactly $1 (nothing if there's none).
 centre_of() {
+    adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
     python3 -I - "$OUT/.ui.xml" "$1" <<'PY'
@@ -116,6 +117,7 @@ PY
 
 # Centre of the first element whose text starts with $1 (mode "prefix") or whose content-desc is $1 (mode "desc").
 centre_match() {
+    adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
     python3 -I - "$OUT/.ui.xml" "$1" "$2" <<'PY'
@@ -165,6 +167,7 @@ tap_fab() {
 
 # Prints true/false: the checked state of the switch on the same row as the text $1 (nothing if there's none).
 checked_near() {
+    adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
     python3 -I - "$OUT/.ui.xml" "$1" <<'PY'
@@ -185,6 +188,24 @@ if label is not None:
 PY
 }
 
+# Prints the text of the first element whose text starts with $1 (nothing if there's none).
+text_starting() {
+    adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    python3 -I - "$OUT/.ui.xml" "$1" <<'PY'
+import sys, xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(0)
+for node in root.iter("node"):
+    if (node.get("text") or "").startswith(sys.argv[2]):
+        print(node.get("text"))
+        break
+PY
+}
+
 # Brings the app back to the front (on the library if it was closed), so one missed tap can't end the run.
 front() {
     adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
@@ -199,6 +220,8 @@ adb install -r -g "$APK" | tee -a "$NOTES"
 
 # Every haptic played goes to the log (app-common's docs/HAPTICS.md); steps.txt lists them at the end.
 adb shell setprop log.tag.Haptics VERBOSE
+# The emulator's log is small and drops its oldest lines (app-common docs/CI.md, trap 8): make it larger first.
+adb logcat -G 16M
 adb logcat -c
 adb shell screenrecord --time-limit 170 --bit-rate 3000000 /sdcard/run.mp4 &
 REC=$!
@@ -348,6 +371,32 @@ suite_app() {
     back
     back
     shot 27-home-again 3
+
+    # 1.8.0: Settings › Localization. Change the date format and check the recipe's "Saved" date follows.
+    tap text "Lemon garlic pasta"
+    sleep 2
+    saved_before=$(text_starting "Saved ")
+    back
+    tap desc "Settings"
+    tap_scrolling text "Localization"
+    shot 28-localization 2
+    tap text "Date format"
+    shot 28b-date-formats 2
+    tap text "31 Jan, 2028"
+    shot 28c-localization-changed 2
+    back
+    back
+    front
+    tap text "Lemon garlic pasta"
+    sleep 2
+    saved_after=$(text_starting "Saved ")
+    shot 28d-recipe-new-date 1
+    if [ -n "$saved_before" ] && [ -n "$saved_after" ] && [ "$saved_before" != "$saved_after" ]; then
+        note "date format: \"$saved_before\" became \"$saved_after\" (passed)"
+    else
+        note "DATE FORMAT FAILED: \"$saved_before\" then \"$saved_after\""
+    fi
+    back
 
     # 1.x (2026-12-22): the winter switch, then What's new after an update (short, then all the notes). Pretends the
     # last version seen was 1.0.0 and opens the app again.

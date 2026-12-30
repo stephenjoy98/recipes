@@ -4,6 +4,20 @@ Everything that changes in Cookbook Recipes, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.8.0] - 2026-12-30
+
+### Added
+
+- **Localization** in Settings: choose how dates are written (2028-01-31 to start with, or 31 Jan, 2028 and others). The
+  recipe's dates follow: when it was published and when you saved it. "Same in all my apps" keeps the choice the same in
+  my other apps on this phone.
+
+### Changed
+
+- **Stronger vibrations**, and you feel a sheet coming up from the bottom and every step of an update's download, with
+  a buzz when it's ready or if it fails.
+- **Swiping back** keeps the page solid under your finger and darkens the one behind; a tap right after counts at once.
+
 ## [1.7.3] - 2026-12-29
 
 ### Fixed

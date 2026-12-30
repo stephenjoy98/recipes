@@ -76,14 +76,14 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import io.github.stephenjoy98.common.localization.Dates
 
-/** "2024-03-03" → "3 Mar 2024" (in the phone's style); "2024-03" → "March 2024"; "2024" → "2024". */
+/** "2024-03-03" → the date as chosen in Settings › Localization (app-common's `Dates`, 2028-01-31 by default); "2024-03" → "March 2024"; "2024" → "2024". */
 fun formatPublished(iso: String?): String {
     if (iso.isNullOrBlank()) return ""
     return runCatching {
         when (iso.length) {
-            10 -> LocalDate.parse(iso).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+            10 -> Dates.show(LocalDate.parse(iso))
             7 -> LocalDate.parse("$iso-01").format(DateTimeFormatter.ofPattern("MMMM yyyy"))
             else -> iso
         }

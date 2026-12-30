@@ -2,7 +2,6 @@ package io.github.stephenjoy98.recipes.ui
 
 import io.github.stephenjoy98.common.ui.*
 
-import io.github.stephenjoy98.common.haptics.ProgressHaptics
 import io.github.stephenjoy98.common.changelog.UpdateNotes
 import io.github.stephenjoy98.common.haptics.*
 import android.content.Intent
@@ -27,7 +26,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -103,20 +101,13 @@ fun updateStatus(): String {
     }
 }
 
-/**
- * READY once, when an update that downloaded by itself becomes ready while this is on screen (not when it was ready
- * already as the page opened).
- */
+/** The download's feel, on the page and in the sheet: progress, READY when it's done, REJECT if it fails (app-common). */
 @Composable
-private fun ReadyHaptic(state: Updater.State) {
-    val context = LocalContext.current
-    val wasReady = remember { booleanArrayOf(state is Updater.State.Ready) }
-    LaunchedEffect(state is Updater.State.Ready) {
-        val ready = state is Updater.State.Ready
-        if (ready && !wasReady[0]) Haptics.play(context, Haptic.READY)
-        wasReady[0] = ready
-    }
-}
+private fun UpdateDownloadHaptics(state: Updater.State) = DownloadHaptics(
+    (state as? Updater.State.Downloading)?.fraction,
+    done = state is Updater.State.Ready || state is Updater.State.Installing,
+    failed = state is Updater.State.Failed,
+)
 
 /**
  * Settings › Updates: this version, whether a newer one is out on GitHub and a button to get it (with its notes
@@ -140,7 +131,7 @@ fun UpdatesScreen(onBack: () -> Unit) {
     val canInstall = remember(resumes) { context.packageManager.canRequestPackageInstalls() }
     LaunchedEffect(Unit) { if (Updater.state.value == Updater.State.Idle) Updater.check(context) }
     val release = state.release
-    ReadyHaptic(state)
+    UpdateDownloadHaptics(state)
 
     PageScaffold("Updates", onBack) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
@@ -162,7 +153,6 @@ fun UpdatesScreen(onBack: () -> Unit) {
                     (state as? Updater.State.Downloading)?.let {
                         Spacer(Modifier.height(8.dp))
                         LinearProgressIndicator(progress = { it.fraction }, modifier = Modifier.fillMaxWidth())
-                        ProgressHaptics(it.fraction)
                     }
                     if (release != null && release.notes.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
@@ -280,8 +270,6 @@ fun UpdateSheet(onHome: Boolean) {
         if (offered != null && onHome && !UpdatePrompt.offeredThisSession) {
             UpdatePrompt.offeredThisSession = true
             open = true
-            // An update that downloaded by itself is ready: its prompt appears (READY).
-            if (state is Updater.State.Ready) Haptics.play(context, Haptic.READY)
         }
     }
     if (!open) return
@@ -292,7 +280,8 @@ fun UpdateSheet(onHome: Boolean) {
     }
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val close: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { open = false; updating = false } }
-    ModalBottomSheet(
+    UpdateDownloadHaptics(state)
+    AppSheet(
         onDismissRequest = { open = false; updating = false },
         sheetState = sheet,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -313,7 +302,6 @@ fun UpdateSheet(onHome: Boolean) {
                     Text("Downloading… ${(s.fraction * 100).toInt()}%", style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(8.dp))
                     LinearProgressIndicator(progress = { s.fraction }, modifier = Modifier.fillMaxWidth())
-                    ProgressHaptics(s.fraction)
                     Spacer(Modifier.height(12.dp))
                 }
                 is Updater.State.Installing -> {

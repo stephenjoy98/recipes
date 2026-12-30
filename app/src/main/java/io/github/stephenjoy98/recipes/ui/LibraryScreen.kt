@@ -50,7 +50,6 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -274,7 +273,7 @@ private fun AddSheet(onDismiss: () -> Unit, import: (ImportRequest) -> Unit, onN
         if (ok && f != null && f.length() > 0) close { import(ImportRequest.Images(listOf(Uri.fromFile(f)))) }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state) {
+    AppSheet(onDismissRequest = onDismiss, sheetState = state) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
             Text("Add a recipe", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 24.dp, bottom = 12.dp))
             AddRow(R.drawable.ic_link, "Paste a link", "Reads the recipe from the page") { askLink = true }
